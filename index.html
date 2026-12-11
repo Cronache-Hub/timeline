@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<script id="diag">window.__errs=[];window.addEventListener('error',function(e){var t=String((e.message||'errore')+' (riga '+(e.lineno||'?')+':'+(e.colno||'?')+')');try{if(e.lineno){var L=('<!DOCTYPE html>\n'+document.documentElement.outerHTML).split('\n');var c=e.colno||1;for(var k=Math.max(1,e.lineno-2);k<=e.lineno+1;k++){var l=L[k-1]||'';t+='\n'+k+': '+l.slice(Math.max(0,c-60),c+40)+'  [col '+c+' = '+JSON.stringify(l.charAt(c-1))+' U+'+(l.charCodeAt(c-1)||0).toString(16)+']';}}var na={};var x=document.scripts;for(var i=0;i<x.length;i++){var s=x[i].text;for(var j=0;j<s.length;j++){var q=s.charCodeAt(j);if(q>126)na[q.toString(16)]=1;}}t+='\nnon-ascii: '+Object.keys(na).join(' ');}catch(z){t+=' / '+z;}__errs.push(t);});setTimeout(function(){var v=document.getElementById('view');if(v&&/Caricamento/.test(v.textContent)){v.innerHTML='';try{var X=[].slice.call(document.scripts),EXP=[23624, 134552],n=0;for(var i=0;i<X.length;i++){if(X[i].id==='diag')continue;var tx=X[i].text,er=null;__errs.push('script '+(++n)+': '+tx.length+' caratteri (attesi '+EXP[n-1]+')');var h=function(e){er=e;e.preventDefault();};window.addEventListener('error',h);var el=document.createElement('script');el.text='if(0){'+tx+'\n}';document.body.appendChild(el);window.removeEventListener('error',h);if(er){var ll=tx.split('\n')[er.lineno-1]||'',cc=er.colno-(er.lineno===1?6:0);__errs.push('  errore: '+er.message+' riga '+er.lineno+':'+cc+'\n  >> '+ll.slice(Math.max(0,cc-80),cc+60)+'\n  [car. '+JSON.stringify(ll.charAt(cc-1))+']\n  riga prima: '+(tx.split('\n')[er.lineno-2]||'').slice(0,160));}}}catch(z){__errs.push('diag: '+z);}var p=document.createElement('pre');p.style.cssText='white-space:pre-wrap;user-select:text;font-size:12px;padding:20px';p.textContent="L'app non è partita.\n\n"+(__errs.length?__errs.join('\n\n'):'Nessun errore registrato.');v.appendChild(p);}},8000);</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d6a72">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Timeline LARP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+/* VOICE: strumento di lavoro calmo e preciso, per narratori che incastrano cento pezzi.
+   IDEA: il foglio di regia di una cronaca: i giorni affiancati, le trame come tessere morbide su una griglia oraria.
+   PICTURE: la griglia della timeline con tutti i giorni insieme, e le colonne PNG richiesti/disponibili.
+   COLOUR and TYPE: verde petrolio, ambra e corallo delle guide CDR; Lora per i titoli, Inter per il resto.
+   LAYOUT: barra in alto, schede, area di lavoro larga; spazi a scala 4/8/12/16/24. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f4f3,#0f1617);--card:light-dark(#ffffff,#172123);--card2:light-dark(#f6f8f7,#1d2a2c);
+--ink:light-dark(#16201f,#e7efed);--mute:light-dark(#5d6b69,#97a8a5);--line:light-dark(#e3e9e7,#283a3c);
+--pet:#0d6a72;--pet2:light-dark(#0d6a72,#5fbdc4);--amb:#d48f1f;--cor:#c44f38;
+--shadow:0 1px 2px rgb(10 30 30/.05),0 4px 16px rgb(10 30 30/.06);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:600;margin:0;line-height:1.15;text-wrap:balance}
+h2{font-size:26px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
+a{color:var(--pet2)}
+.top{background:var(--pet);color:#fff;padding:12px max(3vw,14px) 0;position:sticky;top:0;z-index:20}
+.toprow{display:flex;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Lora,serif;font-size:19px;font-weight:600}
+.evsel{margin-left:auto;flex:0 1 auto;justify-content:flex-end;display:flex;gap:8px;align-items:center}
+.evsel select{flex:0 1 320px;background:rgb(255 255 255/.14);border:1px solid rgb(255 255 255/.25);color:#fff;border-radius:12px;padding:8px 12px;min-height:40px}
+.evsel select option{color:#16201f}
+.pill{flex:none;font-size:12px;padding:4px 10px;border-radius:99px;background:rgb(255 255 255/.16);white-space:nowrap}
+.pill.off{background:var(--amb);color:#231a05}
+.tabs{display:flex;gap:2px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+.tabs button{flex:none;background:none;border:0;color:rgb(255 255 255/.8);padding:10px 16px 12px;border-radius:14px 14px 0 0;font-weight:500;min-height:44px;display:flex;gap:6px;align-items:center}
+.tabs button[aria-current=true]{background:var(--bg);color:var(--ink)}
+.badge{font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;background:var(--cor);color:#fff;white-space:nowrap}
+.badge.w{background:var(--amb);color:#231a05}
+main{padding:24px max(3vw,14px) 80px;max-width:1600px;margin:auto}
+.head{display:flex;align-items:flex-end;gap:12px 16px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute)}
+.sp{flex:1}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;background:var(--card);box-shadow:var(--shadow);font-weight:600;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+.btn.pri{background:var(--pet);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none;border:1px solid var(--line)}
+.btn.dan{background:transparent;box-shadow:none;color:var(--cor);border:1px solid color-mix(in srgb,var(--cor) 40%,transparent)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:10px}
+.btn.link{background:none;box-shadow:none;color:var(--pet2);padding:6px 4px;min-height:36px}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tile:focus-visible{outline:3px solid color-mix(in srgb,var(--amb) 70%,transparent);outline-offset:2px}
+label.f{display:grid;gap:5px;font-size:13px;color:var(--mute);font-weight:500}
+input[type=text],input[type=time],input[type=number],select,textarea{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;font-size:16px;color:var(--ink);width:100%}
+textarea{min-height:90px;resize:vertical}
+input[type=color]{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer;flex:none;border-radius:50%;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}input[type=color]::-moz-color-swatch{border:0;border-radius:50%}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--pet);vertical-align:middle}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 140px}
+.seg{display:inline-flex;background:var(--card);box-shadow:var(--shadow);border-radius:14px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;border-radius:10px;padding:7px 14px;min-height:38px;font-weight:500;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--pet);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:13px;background:var(--card2);border:1px solid var(--line);white-space:nowrap}
+.chip i,.dotc{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+.chip button{border:0;background:none;padding:0 2px;font-size:15px;line-height:1;color:var(--mute)}
+.muted{color:var(--mute)}.small{font-size:13px}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+.banner{background:color-mix(in srgb,var(--amb) 16%,var(--card));border-radius:14px;padding:12px 16px;margin-bottom:16px;font-size:14px}
+.gtitle{font-family:Lora,serif;font-size:18px;margin:28px 0 12px;display:flex;gap:10px;align-items:baseline}
+.gtitle span{font:500 13px Inter,sans-serif;color:var(--mute)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.tools input[type=text]{max-width:300px}
+.tools select{width:auto}
+/* timeline: tutti i giorni affiancati */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:13px;color:var(--mute)}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.tlwrap{overflow:auto;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);max-height:calc(100vh - 210px);min-height:360px}
+.tl{display:grid;min-width:fit-content;padding:0 10px 10px 0}
+.tl .dh{position:sticky;top:8px;z-index:4;margin:8px 2px 0;padding:0 12px;display:flex;align-items:center;gap:10px;background:var(--c);color:#fff;border-radius:14px 14px 0 0;box-shadow:0 2px 0 var(--card),0 -8px 0 var(--card),-2px -8px 0 var(--card),2px -8px 0 var(--card)}
+.tl .dh b{font:700 18px Lora,serif;letter-spacing:.01em}.tl .dh span{font-size:12.5px;opacity:.9;font-weight:500}
+.tl .sh{position:sticky;top:50px;z-index:4;background:var(--card);font-size:10.5px;font-weight:600;color:var(--mute);text-align:center;padding:4px 0;border-bottom:1px solid var(--line)}
+.tl .corner{position:sticky;left:0;top:0;z-index:6;background:var(--card)}
+.tl .tm{position:sticky;left:0;z-index:3;background:var(--card);font-size:12px;font-weight:600;color:var(--ink);padding:0 6px 0 22px;font-variant-numeric:tabular-nums;white-space:nowrap;padding-top:3px}
+.tl .tm span{font-weight:400;color:var(--mute);font-size:11px}
+.tl .cell{min-height:28px;border-top:1px dashed color-mix(in srgb,var(--line) 55%,transparent)}
+.tl .cell.hr,.tl .num.hr{border-top:1px solid var(--line)}
+.tl .cell.add{cursor:copy}.tl .cell.add:hover{background:color-mix(in srgb,var(--pet) 7%,transparent);border-radius:8px}
+.tl .off{background:color-mix(in srgb,var(--card2) 80%,var(--line));border-top-color:transparent!important}
+.tl .blk{border-top:2px solid color-mix(in srgb,var(--pet) 55%,transparent)!important}
+.tl .lab{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:var(--c);padding:1px 8px;border-radius:0 0 6px 0;text-transform:uppercase;letter-spacing:.04em}
+.tl .num{position:relative;z-index:1;font-size:12px;text-align:center;padding-top:5px;font-variant-numeric:tabular-nums;color:var(--mute);border-top:1px dashed color-mix(in srgb,var(--line) 55%,transparent)}
+.tl .num.bad{background:color-mix(in srgb,var(--cor) 15%,transparent);color:var(--cor);font-weight:700}
+.tl .mealband{position:relative;z-index:0;margin:0;pointer-events:none;background:color-mix(in srgb,var(--amb) 34%,var(--card));border-radius:0;border-top:2px solid var(--amb);border-bottom:2px solid var(--amb);display:flex;align-items:flex-start;justify-content:flex-end;padding:4px 8px;pointer-events:none}
+.tl .mealband span{font-size:11.5px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em;background:var(--amb);border-radius:0;padding:2px 9px}
+.tile.dim,.chip.dimc,.gcol.dimc,.xcard.dimc{opacity:.25}.tile.hit{box-shadow:0 0 0 3px var(--amb)}
+.gcol li.hit{background:color-mix(in srgb,var(--amb) 22%,transparent);font-weight:700}
+.tile{margin:2px 2px;border-radius:12px;padding:6px 8px;border:0;text-align:left;background:color-mix(in srgb,var(--c) 26%,var(--card));border-left:5px solid var(--c);display:flex;flex-direction:column;gap:1px;overflow:hidden;position:relative;z-index:1}
+.tile:hover{background:color-mix(in srgb,var(--c) 38%,var(--card))}
+.tile strong{font-size:12.5px;line-height:1.25;padding-right:10px}
+.tile small{font-size:11px;color:var(--mute);line-height:1.3}
+.tile .dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--cor)}
+.tile .dot.w{background:var(--amb)}
+/* trame di gruppo e regno: colonne come nel foglio */
+.gcols{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:stretch}
+.gcol{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column}
+.gcol header{background:color-mix(in srgb,var(--c) 24%,var(--card));border-top:5px solid var(--c);padding:14px 16px 12px;display:grid;gap:4px}
+.gcol header .tt{display:flex;gap:8px;align-items:center}
+.gcol header h3{flex:1}
+.gcol header .meta{font-size:13px;color:var(--mute)}
+.gcol ol{list-style:none;margin:0;padding:6px 0;counter-reset:n}
+.gcol li{counter-increment:n;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 16px;font-size:14px;border-bottom:1px solid var(--line)}
+.gcol li:last-child{border-bottom:0}
+.gcol li::before{content:counter(n);font-size:11px;color:var(--mute);width:18px;text-align:right;font-variant-numeric:tabular-nums}
+.gcol li span{flex:1}
+.gcol li .err{color:var(--cor);font-size:12px;font-weight:700}
+.gcol li button{border:0;background:none;color:var(--mute);font-size:17px;width:28px;height:28px;border-radius:8px}
+.gcol li button:hover{background:var(--card2)}
+.gcol .foot{padding:10px 12px 14px;display:grid;gap:8px;border-top:1px solid var(--line)}
+.gcol .via{font-size:12px;color:var(--mute);padding:6px 16px}
+/* turni */
+.mx{overflow:auto;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);max-height:calc(100vh - 230px)}
+.mx table{border-collapse:separate;border-spacing:0;font-size:13px;min-width:100%}
+.mx th,.mx td{padding:4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+.mx thead th{position:sticky;top:0;background:var(--card);z-index:2;font-weight:600;text-align:center;height:34px}
+.mx thead tr:nth-child(2) th{top:34px;font-weight:500;color:var(--mute);font-size:11px;line-height:1.3}
+.mx .dsep{border-left:2px solid var(--line)}
+.mx tbody th,.mx tfoot th{position:sticky;left:0;background:var(--card);text-align:left;z-index:1;font-weight:500;padding-left:14px}
+.mx tbody th button{border:0;background:none;padding:4px 0;display:flex;gap:6px;align-items:center;font-weight:600;max-width:170px;overflow:hidden;text-overflow:ellipsis}
+.mx tfoot td,.mx tfoot th{background:var(--card2);font-size:12px;vertical-align:top;position:sticky;bottom:0}
+.mx select{min-height:32px;padding:3px 6px;font-size:13px;border-radius:99px;width:96px;text-align:center;background:color-mix(in srgb,var(--rc,transparent) 20%,var(--card2));border-color:color-mix(in srgb,var(--rc,var(--line)) 50%,var(--line));font-weight:var(--fw,400)}
+.mx td.x select{box-shadow:0 0 0 2px var(--cor)}
+.mx td.n{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+.mx td.n.bad{color:var(--cor)}
+/* controlli */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.stat b{font:600 30px/1 Lora,serif;display:block;margin-bottom:6px}
+.list{display:grid;gap:10px}
+.iss{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:var(--shadow)}
+.iss .ic{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px;color:#fff}
+.iss .ic.err{background:var(--cor)}.iss .ic.warn{background:var(--amb);color:#231a05}.iss .ic.info{background:var(--mute)}
+.iss .ib{flex:1;display:grid;gap:10px}
+.iss .ib small{color:var(--mute);display:block;margin-top:2px}
+.iss.ign{opacity:.6}
+.fx{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--card2);border-radius:12px;padding:10px 12px}
+.fx label.f{flex:0 1 auto}
+.fx select,.fx input[type=time],.fx input[type=text],.fx input[type=number]{min-height:38px;font-size:15px;padding:5px 10px;border-radius:10px}
+.fx input[type=time]{width:112px}.fx input[type=number]{width:80px}.fx select{width:auto}
+.fx .grp{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.fx .lbl{font-size:12px;font-weight:600;color:var(--mute);width:100%}
+/* modale */
+.ov{position:fixed;inset:0;background:rgb(8 20 20/.45);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:4vh 12px}
+.ov.on{display:flex}
+.dlg{background:var(--bg);border-radius:22px;width:min(720px,100%);box-shadow:0 20px 60px rgb(0 0 0/.25);overflow:hidden}
+.dlg header{display:flex;align-items:center;gap:10px;padding:16px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+.dlg header h3{flex:1}
+.dlg .body{padding:18px 20px;display:grid;gap:14px}
+.dlg footer{display:flex;gap:10px;padding:14px 20px;background:var(--card);border-top:1px solid var(--line);flex-wrap:wrap}
+.x{border:0;background:var(--card2);border-radius:50%;width:36px;height:36px;font-size:19px;line-height:1;flex:none;color:var(--mute)}
+.picker{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--card);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.18);z-index:8;overflow:hidden;display:none}
+.sug.on{display:block}
+.sug button{display:flex;width:100%;gap:8px;align-items:center;border:0;background:none;padding:10px 12px;text-align:left;min-height:42px}
+.sug button[aria-selected=true],.sug button:hover{background:var(--card2)}
+.hint{background:color-mix(in srgb,var(--amb) 14%,var(--card));border-radius:12px;padding:10px 12px;font-size:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hint:empty{display:none}
+.sec{display:grid;gap:10px;align-content:start}
+.sec h4{margin:0;font:600 13px Inter,sans-serif;color:var(--mute)}
+.cp{display:flex;gap:8px;align-items:center}
+/* evento */
+.evgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));align-items:stretch}
+.daycol{display:flex;flex-direction:column}.daycol .part:last-child{flex:1;align-content:start}
+.set3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.daycol{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.daycol header{display:flex;align-items:center;gap:8px;padding:12px 12px 12px 16px;border-top:5px solid var(--pet);background:color-mix(in srgb,var(--pet) 7%,var(--card))}
+.daycol header input[type=text]{font:600 17px Lora,serif;background:transparent;border-color:transparent;padding:4px 8px;min-height:38px}
+.daycol header input[type=text]:hover{border-color:var(--line)}
+.daycol .part{padding:14px 16px;border-top:1px solid var(--line);display:grid;gap:8px}
+.daycol .part h4{margin:0;font:600 12px Inter,sans-serif;color:var(--mute);display:flex;justify-content:space-between;align-items:center}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) 104px 12px 104px 30px;gap:6px;align-items:center}
+.trow.h{grid-template-columns:auto 104px 12px 104px;justify-content:start}
+.trow input{min-height:38px;font-size:15px;padding:5px 8px;border-radius:10px}
+.trow i{text-align:center;color:var(--mute);font-style:normal}
+.trow .x{width:30px;height:30px;font-size:16px}
+.swgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sw{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:6px 8px 6px 6px;font-size:14px}
+.sw span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw .x{width:26px;height:26px;font-size:14px;background:transparent}
+.prints{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.prints .card{display:grid;gap:10px;align-content:start}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;transition:.25s;z-index:80;max-width:90vw;font-size:14px;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.stat{padding:12px}.stat b{font-size:24px}h2{font-size:22px}.brand span{display:none}.tlwrap,.mx{max-height:72vh}.trow{grid-template-columns:minmax(0,1fr) 84px 10px 84px 30px}.trow input[type=time]{padding:5px 4px}.fx input[type=time]{width:100px}}
+
+.psearch{max-width:260px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:8px 12px;font-size:16px}
+.gsearch{position:relative;flex:1 1 320px;max-width:460px;margin-left:12px}
+.gsearch input{width:100%;min-height:40px;border-radius:12px;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.14);color:#fff;padding:8px 14px;font-size:16px}
+.gsearch input::placeholder{color:rgb(255 255 255/.7)}
+.gres{position:absolute;left:0;right:0;top:100%;margin-top:6px;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0/.22);overflow:hidden;display:none;z-index:30;max-height:70vh;overflow-y:auto}
+.gres.on{display:block}
+.gres button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;padding:10px 14px;text-align:left;min-height:48px;border-bottom:1px solid var(--line)}
+.gres button[aria-selected=true],.gres button:hover{background:var(--card2)}
+.gres .gl{flex:1;display:grid}.gres small{color:var(--mute);font-size:12px}
+.gres .gk{font-size:11px;font-weight:600;color:var(--mute);background:var(--card2);border-radius:99px;padding:2px 8px}
+.gnone{padding:14px;color:var(--mute)}
+.below{display:grid;gap:16px;margin-top:20px;grid-template-columns:minmax(0,1fr)}
+.sech{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.h3link{font:600 19px Lora,serif;color:var(--ink);text-decoration:none;border-bottom:2px solid var(--amb)}
+.h3link:hover{color:var(--pet2)}
+.ncols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.ncols h4{margin:0 0 8px;font:600 14px Inter,sans-serif;display:flex;gap:8px;align-items:center}
+.cnt{background:var(--card2);color:var(--mute);border-radius:99px;padding:0 8px;font-size:12px}
+.nl{list-style:none;margin:0;padding:0;display:grid}
+.nl li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;flex-wrap:wrap}
+.nl li button:not(.x){border:0;background:none;padding:0;font-weight:600;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.nl .x{width:28px;height:28px;font-size:15px;margin-left:auto}
+.dtag{font-size:11px;font-weight:600;background:color-mix(in srgb,var(--pet) 12%,var(--card));color:var(--pet2);border-radius:99px;padding:1px 8px;white-space:nowrap}
+.addnote{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.addnote select{width:auto;flex:0 0 auto;min-height:40px;font-size:14px}.addnote input{flex:1 1 160px;min-height:40px}
+.xgrid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));align-items:start}
+.xcard{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;border-top:5px solid var(--c)}
+.xcard header{display:flex;align-items:center;gap:10px;padding:14px 16px 10px}
+.xcard header h3{flex:1;font-size:16.5px}
+.state{font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--card2);color:var(--mute);white-space:nowrap}
+.state.on{background:color-mix(in srgb,var(--pet) 15%,var(--card));color:var(--pet2)}
+.xbody{padding:0 16px 16px;display:grid;gap:12px}
+.xrow{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr))}.xrow label:first-child{grid-column:1/-1}
+.xrow input,.xrow select{min-height:40px;font-size:15px;padding:6px 8px;border-radius:10px}
+.xiss{padding:0 16px 10px;display:grid;gap:6px;font-size:13px}
+.xiss div{display:flex;gap:8px;align-items:flex-start}
+.xiss .ic{width:18px;height:18px;font-size:11px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}.xiss .ic.err{background:var(--cor)}.xiss .ic.warn{background:var(--amb)}
+@media(max-width:600px){.gsearch{order:3;flex-basis:100%;max-width:none;margin:8px 0 0}.toprow{flex-wrap:wrap}.psearch{max-width:none;flex:1 1 100%;order:-1}}
+
+.ov.wide .dlg{width:min(1100px,100%)}
+.imtab{overflow:auto;max-height:55vh;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.imtab table{border-collapse:collapse;width:100%;font-size:13.5px}
+.imtab th{position:sticky;top:0;background:var(--card2);text-align:left;padding:8px 10px;font-size:12px;color:var(--mute);z-index:1}
+.imtab td{padding:7px 10px;border-top:1px solid var(--line);vertical-align:top}
+.imtab tr.warn td{background:color-mix(in srgb,var(--amb) 12%,transparent)}
+.imtab select{min-height:36px;font-size:14px;padding:4px 8px;border-radius:10px;max-width:260px}
+.imtab .mg{margin-top:6px}
+
+.tl .fsep{position:relative;z-index:3;display:flex;align-items:center;padding:0 2px}
+.tl .fsep.on{background:linear-gradient(var(--c),var(--c)) center/100% 3px no-repeat}
+.tl .fsep.on span{background:var(--c);color:#fff;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:99px;margin-left:8px}
+.tl .fsep.off{background:color-mix(in srgb,var(--card2) 80%,var(--line))}
+.tl .sepcell{background:var(--card)}
+.cphide{position:absolute!important;opacity:0;width:1px!important;height:1px!important;pointer-events:none}
+.cbtn{width:34px;height:34px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line),0 1px 3px rgb(0 0 0/.2);cursor:pointer;flex:none;padding:0}
+.cbtn:focus-visible{outline:3px solid color-mix(in srgb,var(--amb) 70%,transparent);outline-offset:2px}
+.cpop{position:fixed;z-index:90;background:var(--card);border-radius:16px;box-shadow:0 14px 40px rgb(0 0 0/.25);padding:12px;display:none;gap:10px;width:228px}
+.cpop.on{display:grid}
+.cgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.cgrid button{aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgb(0 0 0/.1)}
+.cgrid button:hover{transform:scale(1.12)}.cgrid button[aria-pressed=true]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.inb{background:var(--cor);color:#fff;font-weight:800;font-size:10.5px;letter-spacing:.06em;padding:2px 7px;border-radius:6px;white-space:nowrap}
+.dtag{background:var(--c,var(--pet));color:#fff}.dtag.all{background:var(--mute);color:#fff}
+.stt{font-size:12px;font-weight:700;border-radius:6px;padding:2px 8px;margin-left:auto;white-space:nowrap}
+.stt.abs{background:color-mix(in srgb,var(--cor) 18%,var(--card));color:var(--cor)}
+.stt.late,.stt.early{background:color-mix(in srgb,var(--amb) 22%,var(--card));color:light-dark(#7a4f08,#f3c46e)}
+.mx th.dayh{background:var(--c);color:#fff;font:700 17px Lora,serif;border-left:3px solid var(--card)}
+.mx thead tr:first-child th{height:40px}
+.mx thead tr:nth-child(2) th{top:40px}
+.mx th.subh{text-align:center;border-bottom:3px solid var(--c);vertical-align:middle}
+.mx th.subh b{display:block;font-size:11.5px;color:var(--ink)}.mx th.subh span{font-size:11px}
+.mx th.subh.sel{background:color-mix(in srgb,var(--c) 15%,var(--card))}
+.mx td{text-align:center;vertical-align:middle}
+.mx td select{display:block;margin:0 auto}
+.mx select.filled{color:var(--tc);background:var(--rc);border-color:var(--rc)}
+.mx td.faded select{opacity:.35}
+.mx .dsep{border-left:3px solid var(--card)!important;box-shadow:inset 2px 0 0 var(--line)}
+.mx tbody th button .nm{display:grid;text-align:left;line-height:1.2}.mx tbody th button .nm small{font-weight:400;color:var(--mute);font-size:11px}
+.mx tbody th button{max-width:240px}
+.mx .corner0{left:0;z-index:3!important;background:var(--card)}.mx .corner0.pl{text-align:left;padding-left:14px}
+.fsum{display:grid;gap:2px;justify-items:start;text-align:left}.fserv{margin-top:4px;font-weight:700}.fserv.low{color:var(--cor)}
+.mx tfoot td{text-align:left}
+#u-b{width:auto;min-height:40px}
+.mx select option{color:var(--ink);background:var(--card);font-weight:400}
+.tl .meallab{position:relative;z-index:0;display:flex;justify-content:flex-end;align-items:flex-start;pointer-events:none;padding:4px 6px 0 0}
+.tl .meallab span{font-size:11.5px;font-weight:700;color:#fff;text-transform:uppercase;letter-spacing:.05em;background:var(--amb);padding:2px 9px}
+
+/* moduli: sezioni chiare */
+.dlg .body{gap:12px;background:var(--bg)}
+.fsec{background:var(--card);border-radius:16px;padding:16px;display:grid;gap:12px;box-shadow:0 1px 2px rgb(10 30 30/.05)}
+.fsec>h4,.pkh h4{margin:0;font:600 15px Lora,serif;color:var(--ink);display:flex;align-items:center;gap:8px}
+.fsec .opt{font:500 11.5px Inter,sans-serif;color:var(--mute);background:var(--card2);border-radius:99px;padding:1px 8px}
+.warnsec{background:color-mix(in srgb,var(--amb) 12%,var(--card));gap:8px}
+.issl{display:flex;gap:10px;align-items:flex-start;font-size:14px}.issl .ic{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}.issl .ic.err{background:var(--cor)}.issl .ic.warn{background:var(--amb);color:#231a05}
+.fgrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.fgrid .wide{grid-column:1/-1}
+.fgrid.four{grid-template-columns:repeat(4,minmax(0,1fr))}.fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.help{margin:0;font-size:13px;color:var(--mute)}
+.toggle{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer;min-height:36px}
+.ptab{display:grid;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.prow{display:grid;grid-template-columns:92px minmax(0,1fr) 104px 104px;gap:8px;align-items:center;padding:8px 10px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}
+.ptab .prow:has(select[data-blk]){grid-template-columns:92px minmax(0,1fr) 150px}
+.prow select,.prow input{min-height:38px;font-size:14.5px;padding:4px 8px;border-radius:10px}
+.prow .dtag{justify-self:start}
+.pk{display:grid;gap:10px}
+.pkh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.addrow{display:flex;align-items:center;background:var(--card2);border:1px dashed color-mix(in srgb,var(--pet) 40%,var(--line));border-radius:12px;padding-left:12px}
+.addrow .plus{font-weight:700;color:var(--pet2);font-size:18px}
+.addrow input{border:0;background:transparent;min-height:42px;font-size:15px}
+.addrow input:focus-visible{outline:0}.addrow:focus-within{border-style:solid;border-color:var(--pet2)}
+.pastebox{display:grid;gap:8px}
+.chips .chip{font-size:13px}
+/* gruppi: colonne uguali */
+.gcol header{min-height:168px;grid-template-rows:auto 1fr auto;gap:10px}
+.gcol header .tt{align-items:flex-start}
+.gcol header h3{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgn{background:var(--c);color:#fff;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.meta{margin:0;display:grid;gap:6px}
+.meta div{display:grid;grid-template-columns:78px 1fr;align-items:center;font-size:13.5px}
+.meta dt{color:var(--mute);font-size:12px;font-weight:600}.meta dd{margin:0;font-weight:600;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.gcol header .edit{justify-self:start;background:var(--card);min-height:34px}
+.gcol ol{flex:1}
+.gcol li span small{display:block;font-size:11px;color:var(--mute);font-weight:400}
+.gcol li.emptyli{color:var(--mute);font-size:13px}.gcol li.emptyli::before{content:''}
+.gcol .foot{padding:10px 12px 12px}
+/* extra: tabella pulita */
+.xtable{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.xhead,.xrow2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) minmax(0,.8fr) minmax(0,1fr) 24px;gap:14px;align-items:center;padding:12px 18px}
+.xhead{font-size:12px;font-weight:600;color:var(--mute);background:var(--card2)}
+.xrow2{width:100%;border:0;background:var(--card);text-align:left;border-top:1px solid var(--line);border-left:5px solid var(--c);cursor:pointer;min-height:60px}
+.xrow2:hover{background:color-mix(in srgb,var(--c) 7%,var(--card))}
+.xn{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}.xn small{flex-basis:100%;color:var(--mute);font-size:12px}
+.xp{display:flex;flex-wrap:wrap;gap:4px}.xp .chip{padding:2px 9px;font-size:12.5px}
+.xnar{font-weight:600;font-size:14px}.xw{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px}
+.xgo{font-size:22px;color:var(--mute)}
+.xsec+.xsec{margin-top:6px}
+/* pasti nella colonna oraria */
+.tl .mealtm{position:sticky;left:0;z-index:4;justify-self:start;width:18px;border-radius:0;background:color-mix(in srgb,var(--amb) 34%,var(--card));border-top:2px solid var(--amb);border-bottom:2px solid var(--amb);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tl .mealtm span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:light-dark(#7a4f08,#f3c46e)}
+@media(max-width:600px){.fgrid,.fgrid.four,.fgrid.three{grid-template-columns:1fr 1fr}.prow{grid-template-columns:1fr 1fr}.prow .dtag{grid-column:1/-1}.ptab .prow:has(select[data-blk]){grid-template-columns:1fr 1fr}
+.xhead{display:none}.xrow2{grid-template-columns:1fr 24px;grid-template-areas:"n g" "p g" "a g" "w g";gap:6px}.xn{grid-area:n}.xp{grid-area:p}.xnar{grid-area:a}.xw{grid-area:w}.xgo{grid-area:g}}
+.dtag.multi{background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:3px}.dtag.multi i{width:8px;height:8px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px var(--bg)}.dtag.multi i:last-of-type{margin-right:3px}
+
+.trow.cuc{margin:-2px 0 6px;padding-left:14px}
+.trow.cuc .clab{font-size:12.5px;font-weight:600;color:var(--mute);display:flex;align-items:center;gap:6px}
+.trow.cuc input{min-height:34px;font-size:14px;background:color-mix(in srgb,#e0891c 8%,var(--card2))}
+.mx th.subh .cuch{display:block;margin-top:2px;font-size:10.5px;font-weight:700;color:#b5650c}
+
+.rule{display:grid;gap:0;padding:8px 20px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 30px auto;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rrow span small{display:block;color:var(--mute);font-size:12.5px}
+.rrow .rarr{color:var(--mute);font-size:18px;text-align:center}
+.rrow input{width:84px;text-align:center;font-weight:700}
+.rule .help{padding:10px 0 6px}
+.mx td.n small.wnt{color:var(--mute);font-weight:400;font-size:11px}
+
+.plink{border:0;background:color-mix(in srgb,var(--pet) 10%,transparent);color:var(--pet2);font:inherit;font-weight:700;padding:0 5px;border-radius:6px;cursor:pointer;text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--pet) 40%,transparent);text-underline-offset:3px}
+.plink:hover{background:color-mix(in srgb,var(--pet) 18%,transparent)}
+.ppop{position:fixed;z-index:95;background:var(--card);border-radius:16px;box-shadow:0 14px 40px rgb(0 0 0/.25);padding:16px;display:none;gap:12px;width:min(320px,calc(100vw - 16px))}
+.ppop.on{display:grid}
+.pph{display:flex;align-items:center;gap:8px;font:600 17px Lora,serif}
+.ppop .meta div{grid-template-columns:72px 1fr}
+.ppop .btn{justify-self:start}
+
+.turnolist{display:grid;gap:12px;margin-bottom:14px}
+.turnolist .sech{display:flex;align-items:baseline;gap:10px;justify-content:space-between}
+.turnolist h3{margin:0}
+.tlcols{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-items:start}
+.tlcol{border:1px solid var(--line);border-top:4px solid var(--rc);border-radius:14px;padding:10px 12px;background:var(--card)}
+.tlcol h4{margin:0 0 6px;display:flex;align-items:center;gap:6px;font-size:14px}
+.tlcol ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.tlcol li{display:flex;align-items:center;gap:6px}
+.tlcol li button{flex:1 1 auto;min-width:0}
+.tlcol li button{background:none;border:0;padding:3px 0;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
+.tlcol li button:hover{text-decoration:underline}
+.tlcol li small{color:var(--muted);font-size:12px}
+.tlcol .tag.fs{font-size:10px;font-weight:700;border-radius:999px;padding:1px 7px;background:color-mix(in srgb,var(--rc) 18%,transparent)}
+.tlcol .inb{font-size:9px;padding:1px 5px;flex:0 0 auto}
+.tlcol .tag.fs{flex:0 0 auto}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="2" width="26" height="26" rx="9" fill="#fff" opacity=".16"/><rect x="7" y="8" width="10" height="4" rx="2" fill="#d48f1f"/><rect x="11" y="14" width="12" height="4" rx="2" fill="#fff"/><rect x="7" y="20" width="8" height="4" rx="2" fill="#e8907c"/></svg>
+      <span>Timeline</span>
+    </div>
+    <div class="gsearch"><input type="search" id="gq" placeholder="Cerca trame, persone, extra, note…" aria-label="Cerca in tutta la timeline" autocomplete="off"><div id="gres" class="gres" role="listbox"></div></div>
+    <div class="evsel"><span id="sync" class="pill">…</span><select id="evpick" aria-label="Evento"></select></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+</header>
+<main id="view"><div class="empty">Caricamento…</div></main>
+<div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const TL = (() => {
+  const tm = s => { if (!s || !/^\d{1,2}:\d{2}$/.test(s)) return null; const [h, m] = s.split(':').map(Number); return h * 60 + m; };
+  const hm = x => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`;
+  const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+  const phon = s => norm(s).replace(/ph/g, 'f').replace(/[kq]/g, 'c').replace(/y/g, 'i').replace(/w/g, 'v').replace(/z/g, 's').replace(/h/g, '').replace(/(.)\1+/g, '$1');
+  const lev = (a, b) => {
+    let p = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const c = [i];
+      for (let j = 1; j <= b.length; j++) c.push(Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])));
+      p = c;
+    }
+    return p[b.length];
+  };
+  const similar = (a, b) => {
+    const na = norm(a), nb = norm(b);
+    if (!na || !nb || na === nb) return false;
+    if (phon(a) === phon(b)) return true;
+    const L = Math.min(na.length, nb.length);
+    return L >= 4 && lev(na, nb) <= (L >= 8 ? 2 : 1);
+  };
+  const pname = p => p ? (p.ruolo === 'Fullstaff' && p.nome ? p.nome : p.personaggio || p.nome || '?') : '?';
+  const pfull = p => p ? (p.ruolo !== 'Fullstaff' && p.personaggio && p.nome ? `${p.personaggio} (${p.nome})` : pname(p)) : '?';
+  const ASS = 'Assente';
+  const serv = r => !!r && r !== ASS;
+  function suggest(q, people, n = 6) {
+    const nq = norm(q), pq = phon(q);
+    if (!nq) return [];
+    const out = [];
+    for (const [id, p] of Object.entries(people)) {
+      let best = 99;
+      for (const f of [p.personaggio, p.nome]) {
+        if (!f) continue;
+        const nf = norm(f);
+        let s = 99;
+        if (nf === nq) s = 0; else if (nf.startsWith(nq)) s = 1; else if (nf.includes(nq)) s = 2;
+        else if (phon(f) === pq) s = 3; else { const d = lev(nf, nq); if (d <= 2 && nq.length >= 3) s = 3 + d; }
+        best = Math.min(best, s);
+      }
+      if (best < 99) out.push({ id, s: best });
+    }
+    return out.sort((a, b) => a.s - b.s || pname(people[a.id]).localeCompare(pname(people[b.id]))).slice(0, n);
+  }
+  function resolve(name, people) {
+    const n = norm(name);
+    const exact = Object.entries(people).filter(([, p]) => norm(p.personaggio) === n || norm(p.nome) === n);
+    if (exact.length === 1) return { id: exact[0][0] };
+    if (exact.length > 1) return { cands: exact.map(e => e[0]) };
+    const c = suggest(name, people, 5).filter(x => x.s >= 3 || x.s <= 2 && n.length >= 3);
+    return { cands: c.map(x => x.id) };
+  }
+
+  const tagsOf = p => (p.gruppi || []).map(norm);
+  function partecipanti(t, people) {
+    const s = new Set(t.partecipanti || []);
+    const g = (t.partecipantiGruppi || []).map(norm).filter(Boolean);
+    if (g.length) for (const [id, p] of Object.entries(people)) if (tagsOf(p).some(x => g.includes(x))) s.add(id);
+    return [...s].filter(id => people[id]);
+  }
+  const scheduled = (t, ev) => !!(ev.days || []).find(d => d.id === t.day) && tm(t.start) != null && tm(t.end) != null;
+  const overlap = (a, b) => a.day === b.day && tm(a.start) < tm(b.end) && tm(b.start) < tm(a.end);
+  const blocksIn = (day, s, e) => (day.blocks || []).filter(b => tm(b.start) < e && s < tm(b.end));
+  const roleSpan = (b, ro) => ro === 'Cucina' ? [tm(b.cs) ?? tm(b.start), tm(b.ce) ?? tm(b.end)] : [tm(b.start), tm(b.end)];
+  const roleIn = (p, b, s, e) => { const ro = (p.turni || {})[b.id]; if (!ro) return ''; const [a, z] = roleSpan(b, ro); return a < e && s < z ? ro : ''; };
+  const daysPresent = (ev, p) => (ev.days || []).filter(d => { const pr = (p.presenze || {})[d.id]; if (pr && (pr.stato === 'assente' || pr.stato === 'sost')) return false; const bs = d.blocks || []; return !(bs.length && bs.every(b => (p.turni || {})[b.id] === 'Assente')); }).length;
+  function ruleTurni(ev, k) {
+    const n = (ev.days || []).length, tab = ev.turniPerGiorni || {}, full = +ev.pngTurni || 0;
+    if (tab[k] !== undefined && tab[k] !== '') return +tab[k];
+    if (k >= n) return full;
+    if (k <= 1) return 0;
+    return Math.min(1, full);
+  }
+  const wantFor = (ev, p) => ruleTurni(ev, daysPresent(ev, p));
+  const allBlocks = ev => (ev.days || []).flatMap(d => (d.blocks || []).map(b => ({ ...b, day: d })));
+  const absBlock = (p, day, s, e) => (day.blocks || []).some(b => (p.turni || {})[b.id] === ASS && tm(b.start) < e && s < tm(b.end));
+  function presentAt(p, day, s, e) {
+    if (absBlock(p, day, s, e)) return false;
+    const pr = (p.presenze || {})[day.id];
+    if (!pr || !pr.stato || pr.stato === 'presente') return true;
+    if (pr.stato === 'assente') return false;
+    const da = tm(pr.da) ?? tm(day.start), a = tm(pr.a) ?? tm(day.end);
+    return da <= s && e <= a;
+  }
+  function presentSome(p, day, s, e) {
+    const pr = (p.presenze || {})[day.id];
+    if (!pr || !pr.stato || pr.stato === 'presente') return true;
+    if (pr.stato === 'assente') return false;
+    const da = tm(pr.da) ?? tm(day.start), a = tm(pr.a) ?? tm(day.end);
+    return da < e && s < a;
+  }
+  const narrTokens = s => String(s || '').split(/\s*[\/,+&]\s*|\s+-\s*|-(?=[A-Za-z])|\s+e\s+/i).map(x => x.trim()).filter(Boolean);
+  const fs = p => p.ruolo === 'Fullstaff';
+  const isExtra = t => /^(Extra|Riempitiva)$/.test(t.tipo || '');
+
+  function lanes(ts) {
+    const L = [];
+    const out = new Map();
+    for (const t of [...ts].sort((a, b) => tm(a.start) - tm(b.start) || tm(b.end) - tm(a.end))) {
+      let i = L.findIndex(end => end <= tm(t.start));
+      if (i < 0) { L.push(0); i = L.length - 1; }
+      L[i] = tm(t.end); out.set(t, i);
+    }
+    return { n: Math.max(L.length, 1), lane: out };
+  }
+
+  function slotStats(ev, day, people, trame) {
+    const step = ev.slot || 30, S = tm(day.start), E = tm(day.end), res = [];
+    const ts = Object.values(trame).filter(t => t.day === day.id && scheduled(t, ev));
+    const parts = new Map(ts.map(t => [t, new Set(partecipanti(t, people))]));
+    for (let x = S; x < E; x += step) {
+      const act = ts.filter(t => tm(t.start) < x + step && x < tm(t.end));
+      const rich = act.reduce((a, t) => a + Math.max(+t.pngRichiesti || 0, (t.png || []).length), 0);
+      const blk = (day.blocks || []).find(b => tm(b.start) <= x && x < tm(b.end));
+      const ex = act.flatMap(t => (t.noPng || []).map(norm)).filter(Boolean);
+      let disp = 0;
+      if (blk) for (const [id, p] of Object.entries(people)) {
+        if (fs(p) || (p.turni || {})[blk.id] !== 'PNG') continue;
+        if (!presentAt(p, day, x, x + step)) continue;
+        if (act.some(t => parts.get(t).has(id))) continue;
+        if (ex.length && tagsOf(p).some(g => ex.includes(g))) continue;
+        disp++;
+      }
+      res.push({ t: x, rich, disp, act: act.length, blk });
+    }
+    return res;
+  }
+
+  function checks(ev, people, trame) {
+    const out = [];
+    const add = (sev, cat, msg, ref = {}, fx = []) => out.push({ sev, cat, msg, key: msg, fx, ...ref });
+    const days = ev.days || [];
+    const dayOf = id => days.find(d => d.id === id);
+    const tl = Object.entries(trame).map(([id, t]) => ({ id, t }));
+    const parts = new Map(tl.map(x => [x.id, partecipanti(x.t, people)]));
+    const lbl = t => `\u00ab${t.nome || 'senza nome'}\u00bb`;
+    const when = t => { const d = dayOf(t.day); return d ? `${d.label} ${t.start}\u2013${t.end}` : ''; };
+    const orario = trama => ({ t: 'orario', trama });
+    const togli = (trama, persona, as) => ({ t: 'togli', trama, persona, as });
+
+    for (const d of days) {
+      if (tm(d.start) == null || tm(d.end) == null || tm(d.start) >= tm(d.end)) add('err', 'Evento', `${d.label}: orari del giorno non validi`, {}, [{ t: 'evento' }]);
+      const bs = [...(d.blocks || [])].sort((a, b) => tm(a.start) - tm(b.start));
+      if (!bs.length) add('warn', 'Evento', `${d.label}: nessun turno definito, i turni di servizio non si possono assegnare`, {}, [{ t: 'evento' }]);
+      for (const b of bs) if (b.cs || b.ce) { const [a, z] = roleSpan(b, 'Cucina'); if (a >= z || a < tm(b.start) || z > tm(b.end)) add('warn', 'Evento', `${d.label} \u00ab${b.name}\u00bb: l'orario della cucina (${b.cs || b.start}\u2013${b.ce || b.end}) esce dalla fascia o non \u00e8 valido`, {}, [{ t: 'evento' }]); }
+      for (let i = 1; i < bs.length; i++) if (tm(bs[i].start) < tm(bs[i - 1].end)) add('err', 'Evento', `${d.label}: i turni \u00ab${bs[i - 1].name}\u00bb e \u00ab${bs[i].name}\u00bb si sovrappongono`, {}, [{ t: 'evento' }]);
+    }
+
+    for (const { id, t } of tl) {
+      const ref = { trama: id };
+      const extra = isExtra(t);
+      if (!scheduled(t, ev)) { if (!extra) add('info', 'Da collocare', `${lbl(t)} non ha ancora giorno e orario`, ref, [orario(id)]); continue; }
+      const d = dayOf(t.day), s = tm(t.start), e = tm(t.end);
+      if (s >= e) { add('err', 'Trame', `${lbl(t)}: l'ora di fine \u00e8 prima dell'inizio`, ref, [orario(id)]); continue; }
+      if (s < tm(d.start) || e > tm(d.end)) add('warn', 'Trame', `${lbl(t)} esce dagli orari di ${d.label} (${d.start}\u2013${d.end})`, ref, [orario(id)]);
+      const bl = blocksIn(d, s, e);
+      if (bl.length > 1) add('warn', 'Trame', `${lbl(t)} \u00e8 a cavallo tra i turni ${bl.map(b => '\u00ab' + b.name + '\u00bb').join(' e ')}: chi fa servizio cambia a met\u00e0 trama`, ref, [orario(id)]);
+      if (!String(t.narratore || '').trim() && !extra && !/^(D\. Run|Campale)$/.test(t.tipo || '')) add('warn', 'Trame', `${lbl(t)} non ha un narratore`, ref, [{ t: 'narratore', trama: id }]);
+      const P = parts.get(id);
+      if (!P.length && /^(Gruppo|Regno)$/.test(t.tipo || '')) add('warn', 'Trame', `${lbl(t)} \u00e8 una trama di ${t.tipo} ma non ha partecipanti`, ref, [{ t: 'apri', trama: id }]);
+      for (const g of t.partecipantiGruppi || []) if (!Object.values(people).some(p => tagsOf(p).includes(norm(g)))) add('warn', 'Nomi', `${lbl(t)}: nessuno appartiene al gruppo \u00ab${g}\u00bb`, ref, [{ t: 'apri', trama: id }]);
+      for (const pid of P) {
+        const p = people[pid], r = { trama: id, persona: pid };
+        if (fs(p)) add('warn', 'Persone', `${pname(p)} \u00e8 fullstaff ma \u00e8 tra i partecipanti di ${lbl(t)}`, r, [togli(id, pid, 'partecipanti')]);
+        if (!presentAt(p, d, s, e)) add('err', 'Presenze', `${pname(p)} non \u00e8 presente durante ${lbl(t)} (${when(t)})`, r, [{ t: 'presenza', persona: pid, day: d.id }, togli(id, pid, 'partecipanti')]);
+        else if ((p.presenze || {})[d.id]?.stato === 'sost') add('warn', 'Presenze', `${pname(p)} partecipa a ${lbl(t)} ma in ${d.label} \u00e8 segnato \u00abSost.\u00bb sul portale`, r, [{ t: 'presenza', persona: pid, day: d.id }, togli(id, pid, 'partecipanti')]);
+        if (!fs(p)) for (const b of bl) {
+          const ro = roleIn(p, b, s, e);
+          if (serv(ro)) add('err', 'Turni', `${pname(p)} partecipa a ${lbl(t)} ma in ${d.label} \u00ab${b.name}\u00bb \u00e8 di turno ${ro}`, r, [{ t: 'turno', persona: pid, blk: b.id }, togli(id, pid, 'partecipanti')]);
+        }
+      }
+      const named = (t.png || []).filter(x => people[x]);
+      if ((+t.pngRichiesti || 0) && named.length > +t.pngRichiesti) add('warn', 'Trame', `${lbl(t)}: ${named.length} PNG nominati ma ne sono richiesti ${t.pngRichiesti}`, ref, [{ t: 'pngnum', trama: id }]);
+      const ex = (t.noPng || []).map(norm).filter(Boolean);
+      for (const pid of named) {
+        const p = people[pid], r = { trama: id, persona: pid };
+        if (P.includes(pid)) { add('err', 'Turni', `${pname(p)} \u00e8 sia partecipante sia PNG in ${lbl(t)}`, r, [togli(id, pid, 'png'), togli(id, pid, 'partecipanti')]); continue; }
+        if (!presentAt(p, d, s, e)) add('err', 'Presenze', `${pname(p)} (PNG) non \u00e8 presente durante ${lbl(t)}`, r, [{ t: 'presenza', persona: pid, day: d.id }, togli(id, pid, 'png')]);
+        if (ex.length && tagsOf(p).some(g => ex.includes(g))) add('err', 'Turni', `${pname(p)} fa parte di un gruppo escluso dai PNG in ${lbl(t)} (${t.noPng.join(', ')})`, r, [togli(id, pid, 'png')]);
+        if (!fs(p)) for (const b of bl) {
+          const ro = roleIn(p, b, s, e);
+          if (ro === ASS) continue;
+          if (!ro) add('warn', 'Turni', `${pname(p)} \u00e8 PNG in ${lbl(t)} ma in \u00ab${b.name}\u00bb non \u00e8 di turno PNG`, r, [{ t: 'turno', persona: pid, blk: b.id }, togli(id, pid, 'png')]);
+          else if (ro !== 'PNG') add('err', 'Turni', `${pname(p)} \u00e8 PNG in ${lbl(t)} ma in \u00ab${b.name}\u00bb \u00e8 di turno ${ro}`, r, [{ t: 'turno', persona: pid, blk: b.id }, togli(id, pid, 'png')]);
+        }
+      }
+    }
+    const sch = tl.filter(x => scheduled(x.t, ev) && tm(x.t.start) < tm(x.t.end));
+    for (let i = 0; i < sch.length; i++) for (let j = i + 1; j < sch.length; j++) {
+      const A = sch[i], B = sch[j];
+      if (!overlap(A.t, B.t)) continue;
+      const pa = new Set([...parts.get(A.id), ...(A.t.png || [])]);
+      for (const pid of new Set([...parts.get(B.id), ...(B.t.png || [])])) if (pa.has(pid) && people[pid]) {
+        const asA = (A.t.png || []).includes(pid) ? 'png' : 'partecipanti', asB = (B.t.png || []).includes(pid) ? 'png' : 'partecipanti';
+        add('err', 'Sovrapposizioni', `${pname(people[pid])} \u00e8 in due trame nello stesso momento: ${lbl(A.t)} e ${lbl(B.t)}`, { trama: A.id, trama2: B.id, persona: pid }, [togli(A.id, pid, asA), togli(B.id, pid, asB), orario(A.id), orario(B.id)]);
+      }
+      const na = narrTokens(A.t.narratore).map(norm), nb = narrTokens(B.t.narratore).map(norm);
+      const both = na.filter(x => x && nb.includes(x));
+      if (both.length) add('err', 'Narratori', `Il narratore ${narrTokens(A.t.narratore).find(x => both.includes(norm(x)))} \u00e8 in due trame nello stesso momento: ${lbl(A.t)} e ${lbl(B.t)}`, { trama: A.id, trama2: B.id }, [{ t: 'narratore', trama: A.id }, { t: 'narratore', trama: B.id }, orario(A.id), orario(B.id)]);
+    }
+    for (const d of days) {
+      if (tm(d.start) == null || tm(d.end) == null) continue;
+      const st = slotStats(ev, d, people, trame), step = ev.slot || 30;
+      let run = null;
+      const flush = () => { if (run) add('err', 'PNG', `${d.label} ${hm(run.a)}\u2013${hm(run.b)}: servono fino a ${run.r} PNG ma ne sono disponibili ${run.d}`, {}, [{ t: 'deficit', day: d.id, a: run.a, b: run.b }]); run = null; };
+      for (const s of st) {
+        if (s.rich > s.disp) {
+          if (run && run.b === s.t) { run.b = s.t + step; run.r = Math.max(run.r, s.rich); run.d = Math.min(run.d, s.disp); }
+          else { flush(); run = { a: s.t, b: s.t + step, r: s.rich, d: s.disp }; }
+        } else flush();
+      }
+      flush();
+    }
+    const B = allBlocks(ev), nd = (ev.days || []).length;
+    for (const [pid, p] of Object.entries(people)) {
+      const r = { persona: pid };
+      if (fs(p)) continue;
+      const tur = B.filter(b => serv((p.turni || {})[b.id]));
+      for (const b of tur) {
+        const [rs, re] = roleSpan(b, p.turni[b.id]);
+        if (!presentSome(p, b.day, rs, re)) add('err', 'Presenze', `${pname(p)} \u00e8 di turno ${p.turni[b.id]} in ${b.day.label} \u00ab${b.name}\u00bb ma \u00e8 assente`, r, [{ t: 'turno', persona: pid, blk: b.id }, { t: 'presenza', persona: pid, day: b.day.id }]);
+        else if (!presentAt(p, b.day, rs, re)) add('warn', 'Presenze', `${pname(p)} \u00e8 di turno ${p.turni[b.id]} in ${b.day.label} \u00ab${b.name}\u00bb ma c'\u00e8 solo per una parte del turno`, r, [{ t: 'turno', persona: pid, blk: b.id }, { t: 'presenza', persona: pid, day: b.day.id }]);
+      }
+      const k = daysPresent(ev, p), want = ruleTurni(ev, k);
+      if (tur.length !== want) add('warn', 'Turni', `${pname(p)} ha ${tur.length} turni di servizio ma ne sono previsti ${want} (presente ${k} ${k === 1 ? 'giorno' : 'giorni'} su ${nd})`, r, [{ t: 'turni', persona: pid }]);
+    }
+    const ents = Object.entries(people);
+    for (let i = 0; i < ents.length; i++) for (let j = i + 1; j < ents.length; j++) {
+      const [ia, a] = ents[i], [ib, b] = ents[j];
+      const fa = [a.personaggio, a.nome].filter(Boolean), fb = [b.personaggio, b.nome].filter(Boolean);
+      const fx = [{ t: 'unisci', persona: ia, persona2: ib }];
+      if (fa.some(x => fb.some(y => norm(x) === norm(y)))) { add('warn', 'Nomi', `${pfull(a)} e ${pfull(b)} hanno lo stesso nome: \u00e8 la stessa persona inserita due volte?`, { persona: ia, persona2: ib }, fx); continue; }
+      const first = (x, y) => !/\s/.test(x.trim()) && /\s/.test(y.trim()) && norm(y.trim().split(/\s+/)[0]) === norm(x);
+      if (fa.some(x => fb.some(y => similar(x, y) || first(x, y) || first(y, x)))) add('warn', 'Nomi', `${pfull(a)} e ${pfull(b)} si somigliano: forse sono la stessa persona scritta in due modi?`, { persona: ia, persona2: ib }, fx);
+    }
+    const noPg = ents.filter(([, p]) => p.nome && !p.personaggio && !fs(p)), noSo = ents.filter(([, p]) => p.personaggio && !p.nome && !fs(p));
+    for (const [ia, a] of noPg) if (noSo.length) add('warn', 'Nomi', `${a.nome} non ha un personaggio, mentre ${noSo.map(([, b]) => b.personaggio).join(', ')} non ${noSo.length === 1 ? 'ha' : 'hanno'} un giocatore: se \u00e8 uno di loro, abbinali`, { persona: ia }, [{ t: 'abbina', persona: ia, cands: noSo.map(([ib]) => ib) }]);
+    const nt = [...new Set(tl.flatMap(x => narrTokens(x.t.narratore)).map(x => x.toUpperCase()))];
+    for (let i = 0; i < nt.length; i++) for (let j = i + 1; j < nt.length; j++)
+      if (similar(nt[i], nt[j])) add('warn', 'Nomi', `Narratori \u00ab${nt[i]}\u00bb e \u00ab${nt[j]}\u00bb: forse \u00e8 la stessa persona scritta in due modi?`, {}, [{ t: 'narrnomi', a: nt[i], b: nt[j] }]);
+    const ign = new Set(ev.ignora || []);
+    for (const i of out) i.ignored = ign.has(i.key);
+    const ord = { err: 0, warn: 1, info: 2 };
+    return out.sort((a, b) => ord[a.sev] - ord[b.sev]);
+  }
+  const toks = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u00f0/g, 'd').split(/[^a-z0-9]+/).filter(Boolean);
+  const ROLEMAP = [['png', 'PNG'], ['cuc', 'Cucina'], ['mag', 'Magazzino'], ['truc', 'Trucco'], ['foto', 'Foto'], ['narr', 'Narratore']];
+  const role = v => { const k = norm(v); if (!k) return ''; const m = ROLEMAP.find(([p]) => k.startsWith(p)); return m ? m[1] : String(v).trim(); };
+  const LOGRE = /^(pers|coll|asse|sost)/i, COLLRE = /^(png|cuc|mag|narr|truc|foto)/i;
+  function importDetect(table) {
+    const H = table.head.map(h => String(h || '').replace(/\s+/g, ' ').trim());
+    const col = re => H.findIndex(h => re.test(h));
+    const share = (j, re) => { const v = table.rows.map(r => String(r[j] || '').trim()).filter(Boolean); return v.length ? v.filter(x => re.test(x)).length / v.length : 0; };
+    const logs = [], colls = [];
+    H.forEach((h, j) => { if (share(j, LOGRE) > .8) logs.push(j); else if (share(j, COLLRE) > .8) colls.push(j); });
+    const socio = col(/^(socio|giocatore|nome|partecipante)/i), pg = col(/^(pg|personaggio)/i), note = col(/^note/i);
+    return { H, socio, pg, note, logs, colls };
+  }
+  function importRows(table, det) {
+    const c = j => r => j < 0 ? '' : String(r[j] || '').replace(/\s+/g, ' ').trim();
+    return table.rows.map(r => ({ socio: c(det.socio)(r), pg: c(det.pg)(r), note: c(det.note)(r), logs: det.logs.map(j => c(j)(r)), colls: det.colls.map(j => c(j)(r)) })).filter(r => r.socio || r.pg);
+  }
+  const rots = t => t.map((_, i) => [...t.slice(i), ...t.slice(0, i)].join(''));
+  const sameName = (a, b) => { const A = toks(a), B = toks(b); if (A.length < 2 || B.length < 2) return false; const rb = new Set(rots(B)); return rots(A).some(x => rb.has(x)); };
+  const nameIn = (nome, socio) => { const n = toks(nome), s = toks(socio); return n.length > 0 && s.length > 0 && n.every(t => t.length === 1 ? s.some(x => x[0] === t) : s.includes(t)); };
+  function importMatch(rows, people) {
+    const sc = [];
+    rows.forEach((r, ri) => {
+      const pT = toks(r.pg), pN = pT.join(''), coll = r.logs.some(l => /^coll/i.test(l));
+      for (const [id, p] of Object.entries(people)) {
+        let s = 0; const P = toks(p.personaggio).join('');
+        const full = toks(p.pgCompleto).join('');
+        if (full && full === pN) s = 100;
+        if (P && pT.length) {
+          if (P === pN || P === pT[0]) s = Math.max(s, 100);
+          else if (P.length >= 3 && pN.startsWith(P)) s = Math.max(s, 85);
+          else if (pT.includes(P)) s = Math.max(s, 80);
+          else if (pT.some(t => similar(t, P))) s = Math.max(s, 72);
+          else if (Math.min(pT[0].length, P.length) >= 6 && lev(pT[0], P) <= 2) s = Math.max(s, 65);
+        }
+        if (p.nome && r.socio) {
+          if (sameName(p.nome, r.socio)) s = Math.max(s, 100);
+          else if (nameIn(p.nome, r.socio)) s = Math.max(s, toks(p.nome).length >= 2 ? 90 : coll && p.ruolo === 'Fullstaff' ? 75 : 40);
+        }
+        if (s) sc.push({ ri, id, s });
+      }
+    });
+    sc.sort((a, b) => b.s - a.s);
+    const by = {}, used = new Set();
+    for (const x of sc) { if (by[x.ri] || used.has(x.id) || x.s < 60) continue; by[x.ri] = x; used.add(x.id); }
+    const res = rows.map((row, ri) => ({ row, id: by[ri] ? by[ri].id : null, score: by[ri] ? by[ri].s : 0, cands: [...new Set(sc.filter(x => x.ri === ri).map(x => x.id))].slice(0, 5), merge: [] }));
+    for (const [id, p] of Object.entries(people)) {
+      if (used.has(id)) continue;
+      for (const m of res) {
+        if (!m.id) continue;
+        const strong = p.nome && sameName(p.nome, m.row.socio);
+        const weak = !p.nome && p.personaggio && toks(p.personaggio).length === 1 && toks(m.row.socio).includes(toks(p.personaggio)[0]);
+        const dup = p.personaggio && people[m.id].personaggio && toks(p.personaggio).join('') !== toks(people[m.id].personaggio).join('') && similar(p.personaggio, people[m.id].personaggio);
+        if (strong || dup || weak) { m.merge.push({ id, strong: !!(strong || dup) }); used.add(id); break; }
+      }
+    }
+    return res;
+  }
+  function importApply(p, row, dayMap, blkMap, replaceTurni = true, fileRoles = null) {
+    const o = JSON.parse(JSON.stringify(p || { personaggio: '', nome: '', ruolo: 'PG', gruppi: [], presenze: {}, turni: {}, inabile: false }));
+    if (row.socio) o.nome = row.socio;
+    if (row.pg) { o.pgCompleto = row.pg; if (!o.personaggio) o.personaggio = row.pg.split(/\s+/)[0].toUpperCase(); }
+    const L = row.logs.map(x => x.toLowerCase());
+    if (L.length && L.filter(x => x.startsWith('coll')).length >= Math.ceil(L.length / 2)) o.ruolo = 'Fullstaff';
+    else if (o.ruolo === 'Fullstaff' && L.some(x => x.startsWith('pers'))) o.ruolo = 'PG';
+    o.presenze = o.presenze || {};
+    L.forEach((x, i) => { const d = dayMap[i]; if (!d) return; if (x.startsWith('asse')) o.presenze[d] = { stato: 'assente' }; else if (x.startsWith('sost')) o.presenze[d] = { stato: 'sost' }; else if (o.presenze[d] && (o.presenze[d].stato === 'assente' || o.presenze[d].stato === 'sost')) delete o.presenze[d]; });
+    o.turni = o.turni || {};
+    row.colls.forEach((x, i) => { const b = blkMap[i]; if (!b) return; const r = role(x); if (r) o.turni[b] = r; else if (replaceTurni && o.turni[b] && (!fileRoles || fileRoles.has(o.turni[b]))) delete o.turni[b]; });
+    if (row.note) o.noteGA = row.note;
+    return o;
+  }
+
+  const importRoles = rows => new Set(rows.flatMap(r => r.colls.map(role)).filter(Boolean));
+  return { daysPresent, ruleTurni, wantFor, ASS, serv, importRoles, importDetect, importRows, importMatch, importApply, isExtra, tm, hm, norm, phon, lev, similar, pname, pfull, suggest, resolve, partecipanti, scheduled, overlap, blocksIn, allBlocks, presentAt, narrTokens, lanes, slotStats, checks };
+})();
+if (typeof module !== 'undefined') module.exports = TL;
+
+</script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const clone = o => JSON.parse(JSON.stringify(o ?? null));
+const { tm, hm, norm, pname, pfull } = TL;
+const TIPI = ['Evento', 'Gruppo', 'Regno', 'GG sacro', 'D. Run', 'Campale', 'Riempitiva', 'Extra'];
+const TIPICOL = { 'Evento': '#0d6a72', 'Gruppo': '#3f7d4e', 'Regno': '#d48f1f', 'GG sacro': '#8a4f9e', 'D. Run': '#5b6b7d', 'Campale': '#c44f38', 'Riempitiva': '#2f80a8', 'Extra': '#a0664a' };
+const RUOLI = ['PNG', 'Cucina', 'Magazzino', 'Trucco', 'Foto', 'Narratore'];
+const RUOLICOL = { PNG: '#0d6a72', Cucina: '#e0891c', Magazzino: '#7a5230', Trucco: '#c2185b', Foto: '#1d5fbf', Narratore: '#6a3fb0', Assente: '#263238' };
+const AUTO = ['#0d6a72', '#d48f1f', '#c44f38', '#3f7d4e', '#2f80a8', '#8a4f9e', '#a0664a', '#5b6b7d', '#b8577f', '#6f8f2f'];
+const DAYCOL = ['#3d85c6', '#d4a017', '#5a9e48', '#b8577f', '#8a4f9e', '#2f9e9e'];
+const VIEWS = [['timeline', 'Timeline'], ['trame', 'Gruppi e Regni'], ['extra', 'Extra'], ['turni', 'Turni'], ['controlli', 'Controlli'], ['evento', 'Evento'], ['stampa', 'Stampa PDF']];
+const GR = /^(Gruppo|Regno)$/;
+const ORD = ['Prima', 'Seconda', 'Terza', 'Quarta', 'Quinta'];
+const fasciaName = (d, b) => { const bs = d.blocks || []; const i = bs.findIndex(x => x.id === b.id); return bs.length === 1 ? 'Fascia unica' : (ORD[i] || (i + 1) + '\u00aa') + ' fascia'; };
+const PRES = [['presente', 'Tutto il giorno'], ['parziale', 'Solo in parte'], ['sost', 'Sost. (dal portale)'], ['assente', 'Assente']];
+
+const S = { mode: 'none', events: {}, people: {}, trame: {}, cur: null, unsub: [], ro: false, issues: [], filt: {}, local: {} };
+let db = null, downloads = null;
+const ev = () => S.events[S.cur];
+const hashCol = s => { let h = 0; for (const c of norm(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return AUTO[h % AUTO.length]; };
+const colTipo = t => (t && t.colore) || ev()?.colori?.tipi?.[t?.tipo] || TIPICOL[t?.tipo] || '#5b6b7d';
+const colGruppo = g => ev()?.colori?.gruppi?.[norm(g)] || hashCol(g);
+const colPers = p => p.colore || (p.gruppi?.[0] ? colGruppo(p.gruppi[0]) : '');
+const colDay = (d, i) => d.colore || DAYCOL[i % DAYCOL.length];
+const allGroups = () => [...new Map(Object.values(S.people).flatMap(p => p.gruppi || []).map(g => [norm(g), g])).values()].sort();
+const splitTags = s => s.split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+const t24 = v => v === '00:00' ? '24:00' : v, t00 = v => v === '24:00' ? '00:00' : (v || '');
+const dayLabel = t => { const d = ev().days.find(x => x.id === t.day); return d && t.start ? `${d.label} ${t.start}\u2013${t.end}` : 'da collocare'; };
+const roleOpts = (r, emptyLbl = 'PG') => `<option value="">${emptyLbl}</option>${RUOLI.map(x => `<option${x === r ? ' selected' : ''}>${x}</option>`).join('')}<option value="Assente"${r === 'Assente' ? ' selected' : ''}>ASSENTE</option>`;
+const PALETTE = ['#0d6a72', '#12908e', '#2f80a8', '#1d5fbf', '#3d85c6', '#5e7ce2', '#6a3fb0', '#8a4f9e', '#b03a9b', '#c2185b', '#d9363e', '#c44f38', '#e0662b', '#ee8a1c', '#d4a017', '#c9b215', '#8bb32c', '#4f9d3a', '#2e7d4f', '#00897b', '#7a5230', '#a0664a', '#5b6b7d', '#2b2f33'];
+function enhanceColors(root = document) {
+  for (const inp of root.querySelectorAll('input[type=color]:not([data-enh])')) {
+    inp.dataset.enh = 1; inp.classList.add('cphide'); inp.tabIndex = -1;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'cbtn'; b.style.background = inp.value; b.setAttribute('aria-label', inp.getAttribute('aria-label') || 'Scegli un colore');
+    inp.before(b); b._inp = inp;
+  }
+}
+new MutationObserver(() => enhanceColors()).observe(document.body, { childList: true, subtree: true });
+document.addEventListener('input', e => { if (e.target.matches('input[type=color]') && e.target.previousElementSibling?.classList.contains('cbtn')) e.target.previousElementSibling.style.background = e.target.value; }, true);
+const cpop = document.createElement('div'); cpop.className = 'cpop'; cpop.setAttribute('role', 'dialog'); document.body.appendChild(cpop);
+let cpTarget = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('.cbtn');
+  if (b) {
+    e.preventDefault(); e.stopPropagation(); cpTarget = b._inp; const cur = cpTarget.value.toLowerCase();
+    cpop.innerHTML = `<div class="cgrid">${PALETTE.map(c => `<button type="button" data-c="${c}" style="background:${c}"${c === cur ? ' aria-pressed="true"' : ''} aria-label="${c}"></button>`).join('')}</div><button type="button" class="btn sm ghost" data-more>Altro colore\u2026</button>`;
+    const r = b.getBoundingClientRect(); cpop.classList.add('on'); cpAt = Date.now();
+    const w = cpop.offsetWidth, h = cpop.offsetHeight;
+    cpop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px'; cpop.style.top = (r.bottom + h + 8 > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + 'px';
+    return;
+  }
+  if (e.target.closest('.cpop')) {
+    const c = e.target.closest('[data-c]');
+    if (c && cpTarget) { cpTarget.value = c.dataset.c; cpTarget.dispatchEvent(new Event('input', { bubbles: true })); cpTarget.dispatchEvent(new Event('change', { bubbles: true })); cpop.classList.remove('on'); }
+    else if (e.target.closest('[data-more]') && cpTarget) { cpop.classList.remove('on'); try { cpTarget.showPicker ? cpTarget.showPicker() : cpTarget.click(); } catch (er) { cpTarget.click(); } }
+    return;
+  }
+  cpop.classList.remove('on');
+}, true);
+let cpAt = 0;
+addEventListener('scroll', () => { if (Date.now() - cpAt > 400) cpop.classList.remove('on'); }, true);
+
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2800); }
+const LS = 'cdr-timeline-v1';
+function lsSave() { try { localStorage.setItem(LS, JSON.stringify({ events: S.events, data: S.local })); } catch (e) { } }
+const queue = {};
+function dbWrite(path, fn) {
+  queue[path] = (queue[path] || Promise.resolve()).then(fn).catch(e => {
+    if (e && e.code === 'invalid_argument') { S.ro = true; toast('Non hai i permessi per modificare questa timeline'); render(); }
+    else if (e && e.code === 'quota_exceeded') toast('Spazio del database esaurito: elimina eventi vecchi');
+    else toast('Salvataggio non riuscito, riprova');
+  });
+  return queue[path];
+}
+function save(kind, id, obj) {
+  if (S.ro) { toast('Sola lettura'); return Promise.resolve(); }
+  if (kind === 'event') S.events[id] = obj; else S[kind][id] = obj;
+  let p = Promise.resolve();
+  if (S.mode === 'db') { const path = kind === 'event' ? `events/${id}` : `events/${S.cur}/${kind}/${id}`; p = dbWrite(path, () => db.doc(path).set(clone(obj))); }
+  else if (S.mode === 'gas') gasOp({ op: 'salva', tipo: kind, evento: S.cur, id, oggetto: clone(obj) });
+  else { if (kind !== 'event') { const L = (S.local[S.cur] ||= { people: {}, trame: {} }); L[kind][id] = obj; } lsSave(); }
+  refresh(); return p;
+}
+function del(kind, id, evId = S.cur) {
+  if (S.ro) { toast('Sola lettura'); return Promise.resolve(); }
+  if (kind === 'event') delete S.events[id]; else if (evId === S.cur) delete S[kind][id];
+  let p = Promise.resolve();
+  if (S.mode === 'db') { const path = kind === 'event' ? `events/${id}` : `events/${evId}/${kind}/${id}`; p = dbWrite(path, () => db.doc(path).delete()); }
+  else if (S.mode === 'gas') gasOp({ op: 'elimina', tipo: kind, evento: evId, id });
+  else { if (kind === 'event') delete S.local[id]; else delete S.local[evId]?.[kind]?.[id]; lsSave(); }
+  refresh(); return p;
+}
+function listenEvent(id) {
+  S.unsub.forEach(u => u()); S.unsub = [];
+  S.cur = id; S.people = {}; S.trame = {}; S.draft = null;
+  try { localStorage.setItem(LS + ':cur', id || ''); } catch (e) { }
+  if (!id) return render();
+  if (S.mode === 'gas') { const A = S.gasAll || {}; S.people = (A.people ||= {})[id] ||= {}; S.trame = (A.trame ||= {})[id] ||= {}; }
+  else if (S.mode === 'db') {
+    for (const k of ['people', 'trame']) {
+      const tmr = setTimeout(() => toast('Dati non ancora raggiungibili, potrebbero non essere aggiornati'), 10000);
+      S.unsub.push(db.collection(`events/${id}/${k}`).onSnapshot(snap => {
+        if (!snap.metadata.fromCache) clearTimeout(tmr);
+        const o = {}; for (const d of snap.docs) o[d.id] = clone(d.data()); S[k] = o; refresh();
+      }, () => clearTimeout(tmr)));
+    }
+  } else { const d = (S.local[id] ||= { people: {}, trame: {} }); S.people = d.people; S.trame = d.trame; }
+  render();
+}
+const GQ = { ops: [], t: 0, busy: null };
+function gasOp(o) {
+  const k = o.tipo + '|' + o.evento + '|' + o.id;
+  GQ.ops = GQ.ops.filter(x => x.k !== k); GQ.ops.push({ ...o, k });
+  if (o.tipo === 'event' && o.op === 'elimina') GQ.ops = GQ.ops.filter(x => x.tipo === 'event' || x.evento !== o.id);
+  $('#sync').textContent = 'Salvo\u2026'; clearTimeout(GQ.t); GQ.t = setTimeout(gasFlush, 120);
+}
+async function gasFlush() {
+  if (GQ.busy) return GQ.busy;
+  if (!GQ.ops.length) return;
+  const ops = GQ.ops.map(({ k, ...o }) => o); GQ.ops = [];
+  GQ.busy = (async () => {
+    S.saving = (S.saving || 0) + 1; const pr = S.rev;
+    try {
+      let r;
+      if (!S.noApplica) {
+        try { r = await gcall('applica', PIN, ops); }
+        catch (e) { if (/applica|not found|non trovat/i.test(String(e && e.message || e))) S.noApplica = true; else throw e; }
+      }
+      if (S.noApplica) for (const o of ops) r = await gcall(o.op, PIN, o.tipo, o.evento, o.id, ...(o.op === 'salva' ? [o.oggetto] : []));
+      S.rev = r === pr + 1 || (S.noApplica && r > pr) ? r : -1;
+      $('#sync').textContent = 'Online'; $('#sync').classList.remove('off');
+    } catch (e) {
+      toast(/autorizzat/.test(String(e && e.message)) ? 'Non hai i permessi per questa modifica' : 'Salvataggio non riuscito: ricarico i dati');
+      S.rev = -1; try { gasData(await gcall('caricaTutto', PIN)); refresh(); } catch (z) { }
+    } finally { S.saving--; GQ.busy = null; }
+    if (GQ.ops.length) await gasFlush();
+  })();
+  return GQ.busy;
+}
+window.addEventListener('beforeunload', e => { if (GQ.ops.length || GQ.busy) { gasFlush(); e.preventDefault(); e.returnValue = ''; } });
+// Dentro Google si usa google.script.run; dalla pagina su GitHub si chiama lo script via internet, senza account Google.
+const API_URL = 'https://script.google.com/macros/s/AKfycbxewLiD0WvTrcKTZoPCM_l1ym482b8mZJzsquarC-1kAukAu7liSfJ2pKKBu38gOHd1/exec';
+const GAS_NATIVO = typeof google !== 'undefined' && google.script && google.script.run;
+const GAS = GAS_NATIVO || /github\.io$/.test(location.hostname);
+const gcall = GAS_NATIVO ? (fn, ...a) => new Promise((ok, ko) => google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...a))
+  : async (fn, ...a) => {
+    let r;
+    try { r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn, args: a }), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit', redirect: 'follow' }); }
+    catch (e) { throw new Error('NetworkError: ' + (e && e.message || e)); }
+    if (!r.ok) throw new Error('NetworkError: HTTP ' + r.status);
+    const x = await r.json();
+    if (!x.ok) throw new Error(x.err || 'errore');
+    return x.res;
+  };
+let PIN = ''; try { PIN = localStorage.getItem('cdr-timeline-pin') || ''; } catch (e) { }
+function gasData(all) {
+  S.admin = all.admin !== false; S.chi = all.nome || '';
+  S.rev = all.rev; S.events = all.events || {}; S.gasAll = all;
+  if (!S.cur || !S.events[S.cur]) { let last = ''; try { last = localStorage.getItem(LS + ':cur') || ''; } catch (e) { } S.cur = S.events[last] ? last : Object.keys(S.events)[0] || null; }
+  S.people = (all.people || {})[S.cur] || {}; S.trame = (all.trame || {})[S.cur] || {};
+}
+async function gasPoll() {
+  try { const r = await gcall('revisione', PIN); if (r !== S.rev && !S.saving && !GQ.ops.length) { gasData(await gcall('caricaTutto', PIN)); refresh(); } $('#sync').textContent = 'Online'; $('#sync').classList.remove('off'); }
+  catch (e) { $('#sync').textContent = 'Non connesso'; $('#sync').classList.add('off'); }
+  setTimeout(gasPoll, 15000);
+}
+function askPin(msg) {
+  $('#view').innerHTML = `<div class="card" style="max-width:440px;margin:8vh auto;display:grid;gap:14px;padding:28px"><h2>Timeline LARP</h2><p class="muted" style="margin:0">${esc(msg || 'Inserisci il codice di accesso che ti ha dato il GA.')}</p>
+  <input type="password" id="pin" placeholder="Codice di accesso" autocomplete="current-password"><button class="btn pri" id="pin-ok">Entra</button></div>`;
+  const go = async () => { PIN = $('#pin').value.trim(); try { localStorage.setItem('cdr-timeline-pin', PIN); } catch (e) { } initGas(); };
+  $('#pin-ok').onclick = go; $('#pin').onkeydown = e => { if (e.key === 'Enter') go(); }; $('#pin').focus();
+}
+async function initGas() {
+  S.mode = 'gas'; $('#sync').textContent = 'Connessione\u2026';
+  const lento = setTimeout(() => { if (!S.rev) $('#view').innerHTML = `<div class="card" style="max-width:520px;margin:8vh auto;display:grid;gap:10px;padding:28px"><h2>Google non risponde</h2><p class="muted" style="margin:0">Succede di solito in due casi:</p><ul style="margin:0;padding-left:20px;line-height:1.6"><li>la pagina \u00e8 aperta in una <b>finestra in incognito</b>: aprila in una finestra normale;</li><li>nel browser sono collegati <b>pi\u00f9 account Google</b>: esci dagli altri, oppure apri il link in un profilo del browser con il solo account dell'associazione.</li></ul><button class="btn pri" style="justify-self:start" onclick="location.reload()">Riprova</button></div>`; }, 20000);
+  try { gasData(await gcall('caricaTutto', PIN)); clearTimeout(lento); }
+  catch (e) { clearTimeout(lento); return askPin(String(e && e.message || e).includes('codice') ? 'Codice non corretto: riprova.' : 'Non riesco a raggiungere i dati. Riprova tra poco.'); }
+  $('#sync').textContent = 'Online'; $('#sync').title = 'Dati salvati sul Google Drive dell\'associazione';
+  if (!$('#esci')) { const b = document.createElement('button'); b.id = 'esci'; b.className = 'pill'; b.type = 'button'; b.textContent = 'Cambia codice'; b.title = S.admin ? 'Sei entrato con il codice principale' : 'Sei entrato come: ' + (S.chi || 'codice per timeline'); b.style.cssText = 'cursor:pointer;border:0;font-family:inherit'; b.onclick = async () => { await gasFlush(); try { localStorage.removeItem('cdr-timeline-pin'); } catch (e) { } PIN = ''; S.events = {}; S.people = {}; S.trame = {}; S.cur = null; S.rev = 0; S.draft = null; $('#evpick').innerHTML = ''; $('#tabs').innerHTML = ''; askPin('Inserisci un altro codice di accesso.'); }; $('#sync').after(b); }
+  // fuori da Google il file si scarica direttamente sul telefono o sul computer
+  if (!GAS_NATIVO) downloads = { save: async ({ filename, data }) => {
+    const blob = typeof data === 'string' ? new Blob([data], { type: 'application/json' }) : data;
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000); return { status: 'saved' };
+  } }; else
+  downloads = { save: async ({ filename, data }) => {
+    const b64 = typeof data === 'string' ? btoa(unescape(encodeURIComponent(data))) : await new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(data); });
+    const url = await gcall('salvaFile', PIN, filename, b64);
+    modal('File salvato su Drive', `<p style="margin:0">Ho salvato <b>${esc(filename)}</b> nella cartella dell'app su Google Drive.</p><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener" style="justify-self:start">Apri il file</a>`, {});
+    return { status: 'saved' };
+  } };
+  render(); if (!S.polling) { S.polling = 1; setTimeout(gasPoll, 15000); }
+}
+
+window.addEventListener('error', e => { const v = $('#view'); if (v && /Caricamento/.test(v.textContent)) v.innerHTML = `<div class="empty">Errore all'avvio: ${esc(e.message)}</div>`; });
+async function init() {
+  if (GAS) return initGas();
+  try { db = await claude.use('db'); } catch (e) { db = null; }
+  try { downloads = await claude.use('downloads'); } catch (e) { downloads = null; }
+  try { const u = await claude.use('user'); if (u && (await u.can('data.write')) === false) S.ro = true; } catch (e) { }
+  let last = ''; try { last = localStorage.getItem(LS + ':cur') || ''; } catch (e) { }
+  if (db) {
+    S.mode = 'db'; $('#sync').textContent = S.ro ? 'Sola lettura' : 'Online'; $('#sync').title = 'Dati condivisi con chi ha accesso alla timeline';
+    const tmr = setTimeout(() => { if (!Object.keys(S.events).length) $('#view').innerHTML = '<div class="empty">Non riesco a raggiungere i dati. Controlla la connessione: la pagina si aggiorna da sola appena tornano.</div>'; }, 10000);
+    db.collection('events').onSnapshot(snap => {
+      if (!snap.metadata.fromCache) clearTimeout(tmr);
+      const o = {}; for (const d of snap.docs) o[d.id] = clone(d.data()); S.events = o;
+      if (!S.cur || !o[S.cur]) listenEvent(o[last] ? last : Object.keys(o)[0] || null); else refresh();
+    }, () => clearTimeout(tmr));
+  } else {
+    S.mode = 'local'; $('#sync').textContent = 'Solo qui'; $('#sync').title = 'I dati restano solo in questo browser'; $('#sync').classList.add('off');
+    let d = {}; try { d = JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { }
+    S.events = d.events || {}; S.local = d.data || {};
+    listenEvent(S.events[last] ? last : Object.keys(S.events)[0] || null);
+  }
+}
+const view = () => { const h = location.hash.slice(1); return VIEWS.some(v => v[0] === h) ? h : 'timeline'; };
+window.addEventListener('hashchange', () => render());
+let rt = 0;
+function refresh() { cancelAnimationFrame(rt); rt = requestAnimationFrame(() => { const a = document.activeElement; if (a && $('#view').contains(a) && a.matches('input:not([type=checkbox]):not([type=color]),textarea')) { S.pending = true; return; } render(); }); }
+$('#view').addEventListener('focusout', () => setTimeout(() => { if (S.pending) { S.pending = false; refresh(); } }, 150));
+function render() {
+  const e = ev();
+  S.issues = e ? TL.checks(e, S.people, S.trame) : [];
+  const act = S.issues.filter(i => !i.ignored), ne = act.filter(i => i.sev === 'err').length, nw = act.filter(i => i.sev === 'warn').length;
+  $('#tabs').innerHTML = VIEWS.map(([k, l]) => `<button data-v="${k}" aria-current="${view() === k}">${l}${k === 'controlli' && (ne || nw) ? ` <span class="badge${ne ? '' : ' w'}">${ne || nw}</span>` : ''}</button>`).join('');
+  $('#evpick').innerHTML = Object.entries(S.events).sort((a, b) => String(a[1].name).localeCompare(b[1].name)).map(([id, x]) => `<option value="${esc(id)}"${id === S.cur ? ' selected' : ''}>${esc(x.name || 'Evento')}</option>`).join('') + (noAdmin() ? '' : '<option value="__new">+ Nuovo evento</option>');
+  if (!S.cur) $('#evpick').value = '__new';
+  if (S.editing) return;
+  const v = view();
+  const V = $('#view'); V.onclick = V.oninput = V.onchange = V.onkeydown = null;
+  if (!e) return void (V.innerHTML = welcome());
+  const y = scrollY, keep = S.lastView === v + S.cur; S.lastView = v + S.cur;
+  const inner = $('.tlwrap,.mx'), iy = inner ? [inner.scrollLeft, inner.scrollTop] : null;
+  ({ timeline: vTimeline, trame: vTrame, extra: vExtra, turni: vTurni, controlli: vControlli, evento: vEvento, stampa: vStampa })[v]();
+  if (keep) { scrollTo(0, y); const n = $('.tlwrap,.mx'); if (n && iy) { n.scrollLeft = iy[0]; n.scrollTop = iy[1]; } }
+}
+document.addEventListener('click', e => { const b = e.target.closest('#tabs button'); if (b) location.hash = b.dataset.v; });
+$('#evpick').addEventListener('change', e => { if (e.target.value === '__new') newEvent(); else listenEvent(e.target.value); });
+
+const noAdmin = () => S.mode === 'gas' && !S.admin;
+function welcome() {
+  if (noAdmin()) return `<div class="card" style="max-width:520px;margin:6vh auto;text-align:center;display:grid;gap:12px;padding:32px"><h2>Nessuna timeline</h2><p class="muted" style="margin:0">Questo codice non ha ancora timeline assegnate. Chiedi al GA di aggiungerle.</p></div>`;
+  return `<div class="card" style="max-width:560px;margin:6vh auto;text-align:center;display:grid;gap:14px;padding:32px">
+  <h2>Prepara la timeline del prossimo evento</h2>
+  <p class="muted" style="margin:0">Crea un evento, scegli giorni, orari, turni e pasti, poi inserisci trame e turni: gli incastri li controlla l'app.</p>
+  <div class="row" style="justify-content:center"><button class="btn pri" id="w-new" style="flex:0 0 auto">Crea un evento</button><label class="btn ghost" style="flex:0 0 auto">Importa da file<input type="file" accept=".json" id="w-imp" hidden></label></div></div>`;
+}
+document.addEventListener('click', e => { if (e.target.id === 'w-new') newEvent(); });
+document.addEventListener('change', e => { if (e.target.id === 'w-imp' || e.target.id === 'e-imp') importFile(e.target.files[0]); });
+
+function defaultEvent(name) {
+  return {
+    name, slot: 30, pngPercent: 35, pngTurni: 2, colori: { tipi: { ...TIPICOL }, gruppi: {} }, days: [
+      { id: 'g1', label: 'Giorno 1', start: '14:00', end: '24:00', blocks: [{ id: 'g1', name: 'Turno unico', start: '14:00', end: '24:00' }], meals: [{ name: 'Cena', start: '20:00', end: '21:00' }] },
+      { id: 'g2', label: 'Giorno 2', start: '11:00', end: '24:00', blocks: [{ id: 'g2a', name: '1\u00b0 turno', start: '11:00', end: '18:00' }, { id: 'g2b', name: '2\u00b0 turno', start: '18:00', end: '24:00' }], meals: [{ name: 'Pranzo', start: '13:00', end: '14:00' }, { name: 'Cena', start: '20:00', end: '21:00' }] },
+      { id: 'g3', label: 'Giorno 3', start: '11:00', end: '18:00', blocks: [{ id: 'g3', name: 'Turno unico', start: '11:00', end: '18:00' }], meals: [{ name: 'Pranzo', start: '13:00', end: '14:00' }] }]
+  };
+}
+function newEvent() {
+  if (S.ro) return toast('Sola lettura');
+  if (noAdmin()) return toast('Solo con il codice principale');
+  modal('Nuovo evento', `<label class="f">Nome dell'evento<input type="text" id="ne-name" placeholder="Es. Il ritorno dei Silenti"></label>
+  ${ev() ? `<label class="cp small"><input type="checkbox" id="ne-copy"> Copia giorni, turni, colori e persone da \u00ab${esc(ev().name)}\u00bb (senza turni assegnati e trame)</label>` : ''}
+  <p class="muted small" style="margin:0">Giorni, orari e turni si cambiano quando vuoi dalla scheda Evento.</p>`, {
+    ok: 'Crea', onOk: async () => {
+      const name = $('#ne-name').value.trim() || 'Nuovo evento', id = uid('e');
+      const copy = $('#ne-copy')?.checked, src = ev(), sp = clone(S.people);
+      const obj = copy ? { ...clone(src), name, ignora: [] } : defaultEvent(name);
+      await save('event', id, obj); listenEvent(id);
+      if (copy) for (const p of Object.values(sp)) await save('people', uid('p'), { ...p, turni: {}, presenze: {} });
+      location.hash = 'evento'; return true;
+    }
+  });
+  setTimeout(() => $('#ne-name')?.focus(), 50);
+}
+function modal(title, body, o = {}) {
+  S.editing = true;
+  $('#dlg').innerHTML = `<header><h3>${esc(title)}</h3><button class="x" data-close aria-label="Chiudi">\u00d7</button></header><div class="body">${body}</div>
+  <footer>${o.onDel ? '<button class="btn dan" data-del>Elimina</button>' : ''}<span class="sp"></span>${o.cancel === false ? '' : `<button class="btn ghost" data-close>${o.onOk ? 'Annulla' : 'Chiudi'}</button>`}${o.onOk ? `<button class="btn pri" data-ok>${esc(o.ok || 'Salva')}</button>` : ''}</footer>`;
+  $('#ov').classList.add('on');
+  $('#dlg').onclick = async e => {
+    if (e.target.closest('[data-close]')) closeModal();
+    else if (e.target.closest('[data-ok]')) { if (await o.onOk()) closeModal(); }
+    else if (e.target.closest('[data-del]')) {
+      const b = e.target.closest('[data-del]');
+      if (b.dataset.sure) { await o.onDel(); closeModal(); } else { b.dataset.sure = 1; b.textContent = 'Conferma eliminazione'; }
+    }
+  };
+}
+function closeModal() { $('#ov').classList.remove('on', 'wide'); S.editing = false; render(); }
+$('#ov').addEventListener('click', e => { if (e.target.id === 'ov') closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#ov').classList.contains('on')) closeModal(); });
+function picker(key, label, help, compact) {
+  return `<div class="pk" data-pk="${key}">${label ? `<div class="pkh"><h4>${esc(label)} <span class="cnt" data-cnt></span></h4><button type="button" class="btn sm link" data-pastebtn>Incolla elenco</button></div>` : ''}${help ? `<p class="help">${esc(help)}</p>` : ''}
+  ${compact ? '' : '<div class="chips" data-chips></div>'}
+  <div class="picker addrow"><span class="plus" aria-hidden="true">+</span><input type="text" placeholder="Aggiungi PG: scrivi il nome e premi Invio" autocomplete="off" data-in aria-label="Aggiungi persona"><div class="sug" data-sug role="listbox"></div></div>
+  ${compact ? '<button type="button" class="btn sm link" data-pastebtn style="justify-self:start">Incolla un elenco di nomi</button>' : ''}
+  <div class="hint" data-hint></div>
+  <div class="pastebox" data-pastebox hidden><textarea data-paste placeholder="Un nome per riga, oppure separati da virgola"></textarea><div class="row" style="justify-content:flex-end"><button class="btn sm ghost" data-match type="button" style="flex:0 0 auto">Abbina i nomi</button></div><div data-res class="sec"></div></div></div>`;
+}
+function bindPicker(root, key, ids, onChange) {
+  const box = root.querySelector(`[data-pk="${key}"]`), inp = box.querySelector('[data-in]'), sug = box.querySelector('[data-sug]'), hint = box.querySelector('[data-hint]'), chips = box.querySelector('[data-chips]');
+  let sel = 0, list = [];
+  const draw = () => {
+    const cn = box.querySelector('[data-cnt]'); if (cn) cn.textContent = ids.length || '';
+    if (chips) chips.innerHTML = ids.length ? ids.map(id => { const p = S.people[id]; const c = p ? colPers(p) : ''; return `<span class="chip">${c ? `<i style="background:${esc(c)}"></i>` : ''}${esc(pname(p))}<button type="button" data-rm="${esc(id)}" aria-label="Togli">\u00d7</button></span>`; }).join('') : '<span class="muted small">Nessuno ancora</span>';
+  };
+  const changed = () => { draw(); onChange && onChange(ids); };
+  const addId = id => { if (!ids.includes(id)) ids.push(id); inp.value = ''; sug.classList.remove('on'); hint.innerHTML = ''; changed(); inp.focus(); };
+  const createP = async name => { const id = uid('p'); await save('people', id, { nome: '', personaggio: name.trim().toUpperCase(), ruolo: 'PG', gruppi: [], inabile: false, presenze: {}, turni: {} }); addId(id); toast(`Aggiunto ${name.trim().toUpperCase()}`); };
+  const commit = () => {
+    const v = inp.value.trim(); if (!v) return;
+    if (sug.classList.contains('on') && list[sel] && list[sel].s <= 2) return addId(list[sel].id);
+    const r = TL.resolve(v, S.people);
+    if (r.id) return addId(r.id);
+    sug.classList.remove('on');
+    hint.innerHTML = (r.cands.length ? `<span>\u00ab${esc(v)}\u00bb non c'\u00e8. Forse intendevi:</span>` + r.cands.map(id => `<button type="button" class="btn sm" data-pick="${esc(id)}">${esc(pfull(S.people[id]))}</button>`).join('') : `<span>\u00ab${esc(v)}\u00bb non c'\u00e8 ancora.</span>`) + `<button type="button" class="btn sm ghost" data-create="${esc(v)}">Crea \u00ab${esc(v.toUpperCase())}\u00bb</button>`;
+  };
+  inp.addEventListener('input', () => {
+    list = TL.suggest(inp.value, S.people); sel = 0; hint.innerHTML = '';
+    sug.innerHTML = list.map((x, i) => `<button type="button" role="option" aria-selected="${i === sel}" data-pick="${esc(x.id)}">${esc(pfull(S.people[x.id]))}${x.s >= 3 ? ' <span class="muted small">\u00b7 simile</span>' : ''}</button>`).join('');
+    sug.classList.toggle('on', list.length > 0);
+  });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); commit(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(list.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); [...sug.children].forEach((b, i) => b.setAttribute('aria-selected', i === sel)); }
+  });
+  inp.addEventListener('blur', () => setTimeout(() => sug.classList.remove('on'), 200));
+  box.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if ('pastebtn' in t.dataset) { const pb = box.querySelector('[data-pastebox]'); pb.hidden = !pb.hidden; if (!pb.hidden) pb.querySelector('textarea').focus(); return; }
+    if (t.dataset.rm) { ids.splice(ids.indexOf(t.dataset.rm), 1); changed(); }
+    else if (t.dataset.pick) addId(t.dataset.pick);
+    else if (t.dataset.create) await createP(t.dataset.create);
+    else if ('match' in t.dataset) {
+      const names = box.querySelector('[data-paste]').value.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      box.querySelector('[data-res]').innerHTML = names.map((n, i) => {
+        const r = TL.resolve(n, S.people);
+        const opts = r.id ? [[r.id, pfull(S.people[r.id])]] : r.cands.map(id => [id, 'Forse ' + pfull(S.people[id]) + '?']);
+        return `<label class="f">${esc(n)}${r.id ? ' \u2713' : ''}<select data-r="${i}" data-n="${esc(n)}">${opts.map(([id, l]) => `<option value="${esc(id)}">${esc(l)}</option>`).join('')}<option value="__new"${!opts.length ? ' selected' : ''}>Crea \u00ab${esc(n.toUpperCase())}\u00bb</option><option value="">Ignora</option></select></label>`;
+      }).join('') + (names.length ? '<button type="button" class="btn sm pri" data-addall>Aggiungi tutti</button>' : '');
+    } else if ('addall' in t.dataset) {
+      for (const s of box.querySelectorAll('[data-r]')) { if (s.value === '__new') await createP(s.dataset.n); else if (s.value) addId(s.value); }
+      box.querySelector('[data-res]').innerHTML = ''; box.querySelector('[data-paste]').value = '';
+    }
+  });
+  draw();
+  return { redraw: draw };
+}
+const tramaIssues = id => S.issues.filter(i => (i.trama === id || i.trama2 === id) && i.sev !== 'info' && !i.ignored);
+const narrList = () => [...new Set(Object.values(S.trame).flatMap(x => TL.narrTokens(x.narratore)).map(x => x.toUpperCase()).concat(Object.values(S.people).filter(p => p.ruolo === 'Fullstaff').map(p => (p.nome || p.personaggio).toUpperCase())))].sort();
+function editTrama(id, preset = {}) {
+  const e = ev(), isNew = !id || !S.trame[id];
+  id = id || uid('t');
+  const t = Object.assign({ nome: '', tipo: 'Evento', narratore: '', day: '', start: '', end: '', partecipanti: [], partecipantiGruppi: [], png: [], pngRichiesti: 0, noPng: [], note: '', colore: '' }, clone(S.trame[id]) || {}, preset);
+  t.partecipanti ||= []; t.png ||= [];
+  const narrs = narrList();
+  const tipi = [...new Set([...TIPI, ...Object.keys(e.colori?.tipi || {}), t.tipo].filter(Boolean))];
+  const iss = tramaIssues(id);
+  modal(isNew ? 'Nuova trama' : t.nome || 'Trama', `
+  ${iss.length ? `<div class="fsec warnsec">${iss.map(i => `<div class="issl"><span class="ic ${i.sev}">${i.sev === 'err' ? '!' : '?'}</span><span>${linkMsg(i)}</span></div>`).join('')}<a href="#controlli" class="small" data-close>Correggi dai Controlli</a></div>` : ''}
+  <section class="fsec"><h4>Trama</h4>
+    <div class="fgrid"><label class="f wide">Nome<input type="text" id="t-nome" value="${esc(t.nome)}"></label>
+    <label class="f">Tipo<select id="t-tipo">${tipi.map(x => `<option${x === t.tipo ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+    <label class="f">Colore<span class="cp"><input type="color" id="t-col" value="${esc(t.colore || colTipo(t))}"><button type="button" class="btn sm link" id="t-colx">Usa quello del tipo</button></span></label>
+    <label class="f wide">Narratore<input type="text" id="t-narr" list="narrs" value="${esc(t.narratore)}" placeholder="Pi\u00f9 narratori: MARCO/FRANCESCO"></label></div>
+    <datalist id="narrs">${narrs.map(n => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="hint" id="t-nhint"></div></section>
+  <section class="fsec"><h4>Quando</h4>
+    <div class="fgrid four"><label class="f">Giorno<select id="t-day"><option value="">Da collocare</option>${e.days.map(d => `<option value="${esc(d.id)}"${d.id === t.day ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>
+    <label class="f">Inizio<input type="time" id="t-s" step="${(e.slot || 30) * 60}" value="${esc(t.start)}"></label>
+    <label class="f">Fine<input type="time" id="t-e" step="${(e.slot || 30) * 60}" value="${esc(t00(t.end))}"></label>
+    <label class="f">PNG richiesti<input type="number" min="0" id="t-png" value="${+t.pngRichiesti || 0}"></label></div></section>
+  <section class="fsec">${picker('parts', 'Partecipanti (PG)')}
+    <label class="f">Gruppi o Regni che partecipano al completo<input type="text" id="t-pg" list="grps" value="${esc((t.partecipantiGruppi || []).join(', '))}" placeholder="Es. Elavia, Tridente"></label></section>
+  <section class="fsec">${picker('png', 'PNG nominati', 'Chi interpreta un PNG preciso in questa trama, es. regina e ancella.')}
+    <label class="f">Gruppi che non possono fare PNG durante questa trama<input type="text" id="t-no" list="grps" value="${esc((t.noPng || []).join(', '))}" placeholder="Es. Tridente, Egemoni"></label></section>
+  <datalist id="grps">${allGroups().map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+  <section class="fsec"><h4>Note</h4><textarea id="t-note" aria-label="Note">${esc(t.note)}</textarea></section>`, {
+    onOk: async () => {
+      const o = { ...t, nome: $('#t-nome').value.trim(), tipo: $('#t-tipo').value, narratore: $('#t-narr').value.trim(), day: $('#t-day').value, start: $('#t-s').value, end: t24($('#t-e').value), pngRichiesti: +$('#t-png').value || 0, partecipantiGruppi: splitTags($('#t-pg').value), noPng: splitTags($('#t-no').value), note: $('#t-note').value.trim(), colore: S.tcol || '' };
+      if (!o.nome) { toast('Dai un nome alla trama'); return false; }
+      if (o.day && (!o.start || !o.end)) { toast('Indica inizio e fine, oppure lascia \u00abDa collocare\u00bb'); return false; }
+      if (!o.day) { o.start = ''; o.end = ''; }
+      await save('trame', id, o); return true;
+    }, onDel: isNew ? null : () => del('trame', id)
+  });
+  S.tcol = t.colore || '';
+  $('#t-col').oninput = x => S.tcol = x.target.value;
+  $('#t-colx').onclick = () => { S.tcol = ''; $('#t-col').value = e.colori?.tipi?.[$('#t-tipo').value] || TIPICOL[$('#t-tipo').value] || '#5b6b7d'; };
+  $('#t-narr').onblur = () => {
+    const hints = [];
+    for (const x of TL.narrTokens($('#t-narr').value)) { if (narrs.includes(x.toUpperCase())) continue; const m = narrs.find(n => TL.similar(n, x)); if (m) hints.push([x, m]); }
+    $('#t-nhint').innerHTML = hints.map(([x, m]) => `<span>Narratore \u00ab${esc(x)}\u00bb: forse intendevi</span><button type="button" class="btn sm" data-fix="${esc(x)}" data-to="${esc(m)}">${esc(m)}</button>`).join('');
+  };
+  $('#t-nhint').onclick = x => { const b = x.target.closest('[data-fix]'); if (b) { $('#t-narr').value = $('#t-narr').value.replace(b.dataset.fix, b.dataset.to); $('#t-nhint').innerHTML = ''; } };
+  bindPicker($('#dlg'), 'parts', t.partecipanti);
+  bindPicker($('#dlg'), 'png', t.png);
+}
+function editPersona(id) {
+  const e = ev(), isNew = !id || !S.people[id];
+  id = id || uid('p');
+  const p = Object.assign({ nome: '', personaggio: '', ruolo: 'PG', gruppi: [], colore: '', inabile: false, notaInabile: '', presenze: {}, turni: {}, note: '' }, clone(S.people[id]) || {});
+  const myT = Object.entries(S.trame).filter(([, t]) => TL.partecipanti(t, S.people).includes(id) || (t.png || []).includes(id));
+  modal(isNew ? 'Nuova persona' : pfull(p), `
+  <section class="fsec"><h4>Chi \u00e8</h4>
+    <div class="fgrid"><label class="f">Personaggio<input type="text" id="p-pg" value="${esc(p.personaggio)}"></label><label class="f">Socio<input type="text" id="p-nome" value="${esc(p.nome)}"></label>
+    ${p.pgCompleto ? `<p class="help wide">Nome completo del PG: <b>${esc(p.pgCompleto)}</b></p>` : ''}
+    <label class="f">Ruolo<select id="p-ruolo">${['PG', 'Fullstaff'].map(x => `<option${x === p.ruolo ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+    <label class="f">Colore<span class="cp"><input type="color" id="p-col" value="${esc(p.colore || colPers(p) || '#0d6a72')}"><button type="button" class="btn sm link" id="p-colx">Nessuno</button></span></label>
+    <label class="f wide">Gruppi, Regni, fazioni<input type="text" id="p-gr" list="grps2" value="${esc((p.gruppi || []).join(', '))}" placeholder="Es. Elavia, Tridente"></label></div>
+    <datalist id="grps2">${allGroups().map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+    <div class="hint" id="p-hint"></div></section>
+  <section class="fsec"><h4>Da attenzionare</h4>
+    <label class="toggle"><input type="checkbox" id="p-in"${p.inabile ? ' checked' : ''}><span>Da attenzionare</span></label>
+    <input type="text" id="p-inn" value="${esc(p.notaInabile)}" placeholder="Perch\u00e9 (facoltativo), es. gravidanza, frattura, operazione: fa i turni in forma diversa" aria-label="Motivo"></section>
+  <section class="fsec"><h4>Presenza</h4><p class="help">Per chi arriva tardi, va via prima o torna: scegli \u00abSolo in parte\u00bb e indica gli orari.</p>
+    <div class="ptab">${e.days.map((d, di) => { const pr = p.presenze?.[d.id] || {}; const st = pr.stato || 'presente'; return `<div class="prow" data-day="${esc(d.id)}"><span class="dtag" style="--c:${esc(colDay(d, di))}">${esc(d.label)}</span>
+      <select data-st aria-label="Presenza ${esc(d.label)}">${PRES.map(([v, l]) => `<option value="${v}"${v === st ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <input type="time" data-da value="${esc(pr.da || '')}" aria-label="Dalle"><input type="time" data-a value="${esc(pr.a || '')}" aria-label="Alle"></div>`; }).join('')}</div></section>
+  <section class="fsec"><h4>Turni di servizio</h4><div class="ptab">${TL.allBlocks(e).map(b => `<div class="prow"><span class="dtag" style="--c:${esc(colDay(b.day, e.days.indexOf(b.day)))}">${esc(b.day.label)}</span><span class="small">${esc(fasciaName(b.day, b))} <span class="muted">${esc(b.start)}\u2013${esc(b.end)}</span></span><select data-blk="${esc(b.id)}">${roleOpts(p.turni?.[b.id])}</select></div>`).join('')}</div></section>
+  ${myT.length ? `<section class="fsec"><h4>Trame</h4><div class="chips">${myT.map(([, t]) => `<span class="chip"><i style="background:${esc(colTipo(t))}"></i>${esc(t.nome)}${(t.png || []).includes(id) ? ' \u00b7 PNG' : ''} <span class="muted">${esc(dayLabel(t))}</span></span>`).join('')}</div></section>` : ''}
+  ${p.noteGA ? `<section class="fsec"><h4>Note GA dal portale</h4><p class="small" style="margin:0">${esc(p.noteGA)}</p></section>` : ''}
+  <section class="fsec"><h4>Note</h4><textarea id="p-note" aria-label="Note">${esc(p.note)}</textarea></section>`, {
+    onOk: async () => {
+      const o = { ...p, personaggio: $('#p-pg').value.trim().toUpperCase(), nome: $('#p-nome').value.trim(), ruolo: $('#p-ruolo').value, gruppi: splitTags($('#p-gr').value), colore: S.pcol || '', inabile: $('#p-in').checked, notaInabile: $('#p-inn').value.trim(), note: $('#p-note').value.trim(), presenze: {}, turni: {} };
+      if (!o.personaggio && !o.nome) { toast('Scrivi almeno il personaggio o il nome'); return false; }
+      for (const r of $$('#dlg [data-day]')) { const st = r.querySelector('[data-st]').value; if (st !== 'presente') o.presenze[r.dataset.day] = { stato: st, da: r.querySelector('[data-da]').value, a: r.querySelector('[data-a]').value }; }
+      for (const s of $$('#dlg [data-blk]')) if (s.value) o.turni[s.dataset.blk] = s.value;
+      const prev = clone(S.people[id]), before = isNew ? new Set() : issKeys(id);
+      await save('people', id, o); if (!isNew) checkChange(id, before, prev); return true;
+    }, onDel: isNew ? null : () => removePerson(id)
+  });
+  S.pcol = p.colore || '';
+  $('#p-col').oninput = x => S.pcol = x.target.value;
+  $('#p-colx').onclick = () => { S.pcol = ''; toast('User\u00e0 il colore del primo gruppo'); };
+  const chk = () => {
+    const out = [];
+    for (const v of [$('#p-pg').value, $('#p-nome').value].filter(x => x.trim())) for (const [k, o] of Object.entries(S.people)) {
+      if (k === id) continue;
+      if ([o.personaggio, o.nome].some(f => f && norm(f) === norm(v))) out.push(`<span>Esiste gi\u00e0 <b>${esc(pfull(o))}</b>: \u00e8 la stessa persona?</span>`);
+      else if ([o.personaggio, o.nome].some(f => f && TL.similar(f, v))) out.push(`<span>Forse intendevi <b>${esc(pfull(o))}</b>?</span>`);
+    }
+    $('#p-hint').innerHTML = [...new Set(out)].slice(0, 3).join('');
+  };
+  $('#p-pg').onblur = chk; $('#p-nome').onblur = chk;
+}
+async function removePerson(id) {
+  for (const [tid, t] of Object.entries(S.trame)) if ((t.partecipanti || []).includes(id) || (t.png || []).includes(id)) await save('trame', tid, { ...t, partecipanti: (t.partecipanti || []).filter(x => x !== id), png: (t.png || []).filter(x => x !== id) });
+  await del('people', id);
+}
+async function mergePeople(keep, drop) {
+  const a = clone(S.people[keep]), b = S.people[drop];
+  a.turni = { ...(b.turni || {}), ...(a.turni || {}) };
+  a.presenze = { ...(b.presenze || {}), ...(a.presenze || {}) };
+  a.gruppi = [...new Map([...(a.gruppi || []), ...(b.gruppi || [])].map(g => [norm(g), g])).values()];
+  a.nome ||= b.nome; a.inabile = a.inabile || b.inabile; a.notaInabile ||= b.notaInabile;
+  await save('people', keep, a);
+  for (const [tid, t] of Object.entries(S.trame)) {
+    const sw = l => [...new Set((l || []).map(x => x === drop ? keep : x))];
+    if ((t.partecipanti || []).includes(drop) || (t.png || []).includes(drop)) await save('trame', tid, { ...t, partecipanti: sw(t.partecipanti), png: sw(t.png) });
+  }
+  await del('people', drop);
+  toast(`Unite in ${pname(a)}`);
+}
+const matchT = (t, q) => !q || norm(`${t.nome} ${t.narratore} ${t.tipo} ${t.note || ''}`).includes(q) || TL.partecipanti(t, S.people).concat(t.png || []).some(id => S.people[id] && norm(pfull(S.people[id])).includes(q));
+function vTimeline() {
+  const e = ev(), days = (e.days || []).filter(d => tm(d.start) != null && tm(d.end) != null && tm(d.start) < tm(d.end)), step = e.slot || 30;
+  if (!days.length) return void ($('#view').innerHTML = `<div class="empty">Aggiungi almeno un giorno nella scheda <a href="#evento">Evento</a>.</div>`);
+  const q = norm(S.filt.tq || '');
+  const T0 = Math.min(...days.map(d => tm(d.start))), T1 = Math.max(...days.map(d => tm(d.end)));
+  const nslot = Math.ceil((T1 - T0) / step);
+  const seps = [...new Set(days.flatMap(d => (d.blocks || []).map(b => tm(b.start)).filter(x => x >= tm(d.start) && x < tm(d.end) && x >= T0 && x < T1)))].sort((a, b) => a - b);
+  const si = x => Math.floor((x - T0) / step);
+  const L0 = x => 3 + si(x) + seps.filter(s => s <= x).length, L1 = x => 3 + Math.ceil((x - T0) / step) + seps.filter(s => s < x).length;
+  const rowsT = []; for (let i = 0; i < nslot; i++) { const x = T0 + i * step; if (seps.includes(x)) rowsT.push('34px'); rowsT.push('minmax(28px,auto)'); }
+  const totalRows = rowsT.length;
+  const cols = ['64px'], info = [];
+  days.forEach((d, di) => {
+    const ts = Object.entries(S.trame).filter(([, t]) => t.day === d.id && TL.scheduled(t, e) && tm(t.start) < tm(t.end));
+    const L = TL.lanes(ts.map(x => x[1]));
+    const st = new Map(TL.slotStats(e, d, S.people, S.trame).map(s => [s.t, s]));
+    info.push({ d, di: e.days.indexOf(d), ts, L, st, c0: cols.length + 1 });
+    for (let i = 0; i < L.n; i++) cols.push('minmax(112px,1fr)');
+    cols.push('30px', '30px'); if (di < days.length - 1) cols.push('14px');
+  });
+  let h = `<div class="tl" style="grid-template-columns:${cols.join(' ')};grid-template-rows:50px 22px ${rowsT.join(' ')}"><div class="corner" style="grid-row:1/3;grid-column:1"></div>`;
+  for (let i = 0; i < nslot; i++) { const x = T0 + i * step; h += `<div class="tm${x % 60 ? '' : ' hr'}" style="grid-row:${L0(x)};grid-column:1">${x % 60 ? '<span>' + hm(x) + '</span>' : hm(x)}</div>`; }
+  for (const s of seps) h += `<div class="tm sepcell" style="grid-row:${L0(s) - 1};grid-column:1"></div>`;
+  const meals = new Map(); for (const d of days) for (const m of d.meals || []) if (tm(m.start) != null && tm(m.end) > tm(m.start)) { const k = m.name + m.start + m.end; if (!meals.has(k)) meals.set(k, m); }
+  for (const m of meals.values()) h += `<div class="mealtm" style="grid-row:${L0(tm(m.start))}/${L1(tm(m.end))};grid-column:1" title="${esc(m.name)} ${esc(m.start)}\u2013${esc(m.end)}"><span>${esc(m.name)}</span></div>`;
+  for (const { d, di, ts, L, st, c0 } of info) {
+    const n = L.n, cc = colDay(d, di), S0 = tm(d.start), E0 = tm(d.end);
+    h += `<div class="dh" style="--c:${esc(cc)};grid-row:1;grid-column:${c0}/${c0 + n + 2}"><b>${esc(d.label)}</b><span>${esc(d.start)}\u2013${esc(d.end)}</span></div>`;
+    h += `<div class="sh" style="grid-row:2;grid-column:${c0}/${c0 + n}"></div><div class="sh" style="grid-row:2;grid-column:${c0 + n}" title="PNG richiesti">Ric</div><div class="sh" style="grid-row:2;grid-column:${c0 + n + 1}" title="PNG disponibili">Disp</div>`;
+    for (const s of seps) {
+      const b = (d.blocks || []).find(y => tm(y.start) === s && s >= S0 && s < E0);
+      h += `<div class="fsep${b ? ' on' : ''}${s < S0 || s >= E0 ? ' off' : ''}" style="--c:${esc(cc)};grid-row:${L0(s) - 1};grid-column:${c0}/${c0 + n + 2}">${b ? `<span>${esc(fasciaName(d, b))} \u00b7 dalle ${esc(b.start)}</span>` : ''}</div>`;
+    }
+    for (const m of d.meals || []) {
+      if (tm(m.start) == null || tm(m.end) == null || tm(m.end) <= tm(m.start)) continue;
+      h += `<div class="mealband" style="grid-row:${L0(tm(m.start))}/${L1(tm(m.end))};grid-column:${c0}/${c0 + n + 2}"></div>`;
+    }
+    for (let i = 0; i < nslot; i++) {
+      const x = T0 + i * step, off = x < S0 || x >= E0, r = L0(x);
+      const cls = (off ? ' off' : '') + (x % 60 ? '' : ' hr');
+      for (let l = 0; l < n; l++) h += `<div class="cell${cls}${off ? '' : ' add'}" style="grid-row:${r};grid-column:${c0 + l}"${off ? '' : ` data-add="${x}" data-d="${esc(d.id)}" title="Nuova trama ${esc(d.label)} ${hm(x)}"`}></div>`;
+      const s = st.get(x), bad = s && s.rich > s.disp;
+      h += `<div class="num${cls}${bad ? ' bad' : ''}" style="grid-row:${r};grid-column:${c0 + n}">${s && !off ? (s.rich || '') : ''}</div><div class="num${cls}${bad ? ' bad' : ''}" style="grid-row:${r};grid-column:${c0 + n + 1}">${s && !off ? s.disp : ''}</div>`;
+    }
+    for (const [id, t] of ts) {
+      const a = Math.max(L0(tm(t.start)), 3), b = Math.min(L1(tm(t.end)), totalRows + 3);
+      const iss = tramaIssues(id), np = TL.partecipanti(t, S.people).length, png = Math.max(+t.pngRichiesti || 0, (t.png || []).length);
+      h += `<button class="tile${q ? (matchT(t, q) ? ' hit' : ' dim') : ''}" style="--c:${esc(colTipo(t))};grid-row:${a}/${Math.max(b, a + 1)};grid-column:${c0 + L.lane.get(t)}" data-t="${esc(id)}">
+      ${iss.length ? `<span class="dot${iss.some(i => i.sev === 'err') ? '' : ' w'}"></span>` : ''}<strong>${esc(t.nome)}</strong>
+      <small>${esc(t.start)}\u2013${esc(t.end)}${t.narratore ? ' \u00b7 ' + esc(t.narratore) : ''}</small>${np || png ? `<small>${np ? np + ' PG' : ''}${np && png ? ' \u00b7 ' : ''}${png ? png + ' PNG' : ''}</small>` : ''}</button>`;
+    }
+  }
+  h += '</div>';
+  const loose = Object.entries(S.trame).filter(([, t]) => !TL.scheduled(t, e));
+  const extra = loose.filter(([, t]) => TL.isExtra(t)), todo = loose.filter(([, t]) => !TL.isExtra(t));
+  const tipiUsati = [...new Set(Object.values(S.trame).filter(t => TL.scheduled(t, e)).map(t => t.tipo))];
+  const chip = ([id, t]) => `<button class="chip${q && !matchT(t, q) ? ' dimc' : ''}" data-t="${esc(id)}"><i style="background:${esc(colTipo(t))}"></i>${esc(t.nome)}${t.narratore ? ` <span class="muted">\u00b7 ${esc(t.narratore)}</span>` : ''}</button>`;
+  $('#view').innerHTML = `<div class="head"><div><h2>${esc(e.name)}</h2><p>Tocca uno spazio vuoto per aggiungere una trama in quel giorno e a quell'ora.</p></div><span class="sp"></span><input type="search" class="psearch" id="tl-q" placeholder="Cerca trama, narratore o PG" value="${esc(S.filt.tq || '')}"><button class="btn pri" id="tl-new">Nuova trama</button></div>
+  <div class="legend">${tipiUsati.map(x => `<span><i style="background:${esc(colTipo({ tipo: x }))}"></i>${esc(x)}</span>`).join('')}<span><i style="background:color-mix(in srgb,var(--amb) 45%,var(--card))"></i>Pranzo e cena</span><span>Ric e Disp: PNG richiesti e disponibili</span></div>
+  <div class="tlwrap">${h}</div>
+  <div class="below">
+    <section class="card sec"><div class="sech"><a href="#extra" class="h3link">Extra</a><span class="muted small">${extra.length} senza orario \u00b7 tocca il titolo per gestirli</span></div>
+      ${extra.length ? `<div class="chips">${extra.map(chip).join('')}</div>` : '<span class="muted small">Tutti gli extra sono in timeline, oppure non ce ne sono.</span>'}
+      ${todo.length ? `<h4 style="margin-top:6px">Trame da collocare</h4><div class="chips">${todo.map(chip).join('')}</div>` : ''}</section>
+    ${notesPanel()}
+  </div>`;
+  $('#tl-new').onclick = () => editTrama(null, { day: days[0].id });
+  $('#tl-q').oninput = x => { S.filt.tq = x.target.value; render(); const i = $('#tl-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  $('#view').onclick = x => {
+    if (notesClick(x)) return;
+    const b = x.target.closest('[data-t],[data-add],[data-p]'); if (!b) return;
+    if (b.dataset.p) return editPersona(b.dataset.p);
+    if (b.dataset.t) (TL.isExtra(S.trame[b.dataset.t] || {}) ? editExtra : editTrama)(b.dataset.t);
+    else { const s = +b.dataset.add, d = days.find(y => y.id === b.dataset.d); editTrama(null, { day: d.id, start: hm(s), end: hm(Math.min(s + 90, tm(d.end))) }); }
+  };
+  $('#view').onkeydown = x => { if (x.key === 'Enter' && x.target.id === 'nt-txt') { x.preventDefault(); addNote(); } };
+}
+function notesPanel() {
+  const e = ev();
+  const P = Object.entries(S.people).sort((a, b) => pname(a[1]).localeCompare(pname(b[1])));
+  const ina = P.filter(([, p]) => p.inabile);
+  const raw = P.flatMap(([id, p]) => Object.entries(p.presenze || {}).map(([d, x]) => { const dd = e.days.find(y => y.id === d); if (!dd || !x.stato || x.stato === 'presente' || x.stato === 'sost') return null;
+    const k = x.stato === 'assente' ? ['abs', 'Assente'] : x.da && !x.a ? ['late', `Arriva alle ${x.da}`] : !x.da && x.a ? ['early', `Va via alle ${x.a}`] : ['late', `Dalle ${x.da || '\u2026'} alle ${x.a || '\u2026'}`];
+    return { id, p, dd, k }; }).filter(Boolean));
+  for (const [id, p] of P) for (const b of TL.allBlocks(e)) if (p.turni?.[b.id] === 'Assente') raw.push({ id, p, dd: b.day, k: ['abs', (b.day.blocks || []).length > 1 ? `Assente nella ${fasciaName(b.day, b).toLowerCase()}` : 'Assente'] });
+  const grp = new Map(); for (const r of raw) { const key = r.id + '|' + r.k[1]; if (!grp.has(key)) grp.set(key, { ...r, days: [] }); grp.get(key).days.push(r.dd); }
+  const pres = [...grp.values()].map(g => ({ ...g, days: g.days.sort((a, b) => e.days.indexOf(a) - e.days.indexOf(b)) })).sort((a, b) => e.days.indexOf(a.days[0]) - e.days.indexOf(b.days[0]) || pname(a.p).localeCompare(pname(b.p)));
+  const dtagN = ds => ds.length === 1 ? dtag(ds[0]) : `<span class="dtag multi">${ds.map(d => `<i style="background:${esc(colDay(d, e.days.indexOf(d)))}"></i>`).join('')}Giorni ${ds.map(d => esc(d.label.replace(/^Giorno\s*/i, ''))).join(', ').replace(/, ([^,]*)$/, ' e $1')}</span>`;
+  const dtag = d => d ? `<span class="dtag" style="--c:${esc(colDay(d, e.days.indexOf(d)))}">${esc(d.label)}</span>` : '<span class="dtag all">Tutto l\'evento</span>';
+  const notes = e.avvisi || [];
+  const dl = id => e.days.find(d => d.id === id)?.label || 'Tutto l\'evento';
+  return `<section class="card sec notes"><div class="sech"><h3>Situazioni particolari</h3><span class="muted small">Tocca un nome per cambiare presenza o note</span></div>
+  <div class="ncols">
+    <div><h4>Da attenzionare <span class="cnt">${ina.length}</span></h4>${ina.length ? `<ul class="nl">${ina.map(([id, p]) => `<li><span class="inb">DA ATTENZIONARE</span><button data-p="${esc(id)}">${esc(pfull(p))}</button>${p.notaInabile ? `<span class="muted">${esc(p.notaInabile)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="muted small">Nessuno.</p>'}</div>
+    <div><h4>Ritardi, partenze e assenze <span class="cnt">${pres.length}</span></h4>${pres.length ? `<ul class="nl">${pres.map(x => `<li>${dtagN(x.days)}<button data-p="${esc(x.id)}">${esc(pfull(x.p))}</button><span class="stt ${x.k[0]}">${esc(x.k[1])}</span></li>`).join('')}</ul>` : '<p class="muted small">Tutti presenti per tutto l\'evento.</p>'}</div>
+    <div><h4>Note dell'evento <span class="cnt">${notes.length}</span></h4><ul class="nl">${notes.map((n, i) => `<li>${dtag(e.days.find(d => d.id === n.day))}<span style="flex:1;cursor:pointer" data-ned="${i}" title="Tocca per modificare">${esc(n.testo)}</span><button class="x" data-ned="${i}" aria-label="Modifica nota" title="Modifica">\u270e</button><button class="x" data-nrm="${i}" aria-label="Elimina nota" title="Elimina">\u00d7</button></li>`).join('')}</ul>
+      <div class="addnote"><select id="nt-day" aria-label="Giorno"><option value="">Tutto l'evento</option>${e.days.map(d => `<option value="${esc(d.id)}">${esc(d.label)}</option>`).join('')}</select><input type="text" id="nt-txt" placeholder="Es. Matilde va via alle 17"><button class="btn sm pri" id="nt-add">Aggiungi</button></div></div>
+  </div></section>`;
+}
+function addNote() {
+  const t = $('#nt-txt').value.trim(); if (!t) return;
+  const o = clone(ev()); o.avvisi = [...(o.avvisi || []), { testo: t, day: $('#nt-day').value }];
+  $('#nt-txt').value = ''; save('event', S.cur, o); render();
+}
+function editNote(i) {
+  const e = ev(), n = (e.avvisi || [])[i]; if (!n) return;
+  modal('Modifica nota', `<label class="f">Giorno<select id="ne-day"><option value="">Tutto l'evento</option>${e.days.map(d => `<option value="${esc(d.id)}"${d.id === n.day ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>
+    <label class="f">Nota<textarea id="ne-txt" rows="4">${esc(n.testo)}</textarea></label>`, {
+    onOk: async () => {
+      const t = $('#ne-txt').value.trim(); if (!t) { toast('La nota \u00e8 vuota: per toglierla usa \u00d7'); return false; }
+      const o = clone(ev()); o.avvisi[i] = { ...o.avvisi[i], testo: t, day: $('#ne-day').value }; await save('event', S.cur, o); toast('Nota aggiornata'); return true;
+    }
+  });
+  setTimeout(() => $('#ne-txt')?.focus(), 50);
+}
+function notesClick(x) {
+  if (x.target.closest('#nt-add')) { addNote(); return true; }
+  const ed = x.target.closest('[data-ned]');
+  if (ed) { editNote(+ed.dataset.ned); return true; }
+  const r = x.target.closest('[data-nrm]');
+  if (r) { const o = clone(ev()); o.avvisi.splice(+r.dataset.nrm, 1); save('event', S.cur, o); return true; }
+  return false;
+}
+function vExtra() {
+  const e = ev(), q = norm(S.filt.xq || '');
+  const all = Object.entries(S.trame).filter(([, t]) => TL.isExtra(t)).sort((a, b) => a[1].nome.localeCompare(b[1].nome));
+  const list = all.filter(([, t]) => matchT(t, q));
+  const on = list.filter(([, t]) => TL.scheduled(t, e)).sort((a, b) => e.days.findIndex(d => d.id === a[1].day) - e.days.findIndex(d => d.id === b[1].day) || tm(a[1].start) - tm(b[1].start));
+  const off = list.filter(([, t]) => !TL.scheduled(t, e));
+  const row = ([id, t]) => {
+    const P = TL.partecipanti(t, S.people), d = e.days.find(x => x.id === t.day), iss = tramaIssues(id);
+    return `<button class="xrow2" data-x="${esc(id)}" style="--c:${esc(colTipo(t))}">
+      <span class="xn"><b>${esc(t.nome)}</b>${iss.length ? `<span class="badge${iss.some(i => i.sev === 'err') ? '' : ' w'}">${iss.length}</span>` : ''}${t.note ? `<small>${esc(t.note)}</small>` : ''}</span>
+      <span class="xp">${P.length ? P.map(pid => `<span class="chip">${esc(pname(S.people[pid]))}</span>`).join('') : '<span class="muted small">Nessun PG</span>'}</span>
+      <span class="xnar">${t.narratore ? esc(t.narratore) : '<span class="muted">\u2014</span>'}</span>
+      <span class="xw">${d ? `<span class="dtag" style="--c:${esc(colDay(d, e.days.indexOf(d)))}">${esc(d.label)}</span> <b>${esc(t.start)}\u2013${esc(t.end)}</b>` : '<span class="muted small">Fuori timeline</span>'}</span>
+      <span class="xgo" aria-hidden="true">\u203a</span></button>`;
+  };
+  const table = (rows, title, sub) => rows.length ? `<section class="xsec"><div class="gtitle">${title} <span>${rows.length} \u00b7 ${sub}</span></div>
+    <div class="xtable"><div class="xhead"><span>Extra</span><span>PG coinvolti</span><span>Narratore</span><span>Quando</span><span></span></div>${rows.map(row).join('')}</div></section>` : '';
+  $('#view').innerHTML = `<div class="head"><div><h2>Extra</h2><p>Rituali, analisi, contatti e tutto ci\u00f2 che riguarda pochi PG. Narratore e orario sono facoltativi: un extra con giorno e orario compare anche in timeline.</p></div><span class="sp"></span><input type="search" class="psearch" id="x-q" placeholder="Cerca extra o PG" value="${esc(S.filt.xq || '')}"><button class="btn pri" id="x-new">Nuovo extra</button></div>
+  ${table(off, 'Da collocare', 'non sono in timeline')}${table(on, 'In timeline', 'hanno giorno e orario')}
+  ${list.length ? '' : `<div class="empty card">${all.length ? 'Nessun extra corrisponde alla ricerca.' : 'Nessun extra. Aggiungine uno con \u00abNuovo extra\u00bb.'}</div>`}`;
+  $('#x-q').oninput = x => { S.filt.xq = x.target.value; render(); const i = $('#x-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  $('#x-new').onclick = () => editExtra();
+  $('#view').onclick = x => { const b = x.target.closest('[data-x]'); if (b) editExtra(b.dataset.x); };
+}
+function editExtra(id) {
+  const e = ev(), isNew = !id || !S.trame[id];
+  id = id || uid('t');
+  const t = Object.assign({ nome: '', tipo: 'Extra', narratore: '', day: '', start: '', end: '', partecipanti: [], png: [], pngRichiesti: 0, note: '' }, clone(S.trame[id]) || {});
+  t.partecipanti ||= [];
+  const narrs = narrList(), iss = tramaIssues(id), on = !!t.day;
+  modal(isNew ? 'Nuovo extra' : t.nome, `
+  ${iss.length ? `<div class="fsec warnsec">${iss.map(i => `<div class="issl"><span class="ic ${i.sev}">${i.sev === 'err' ? '!' : '?'}</span><span>${linkMsg(i)}</span></div>`).join('')}</div>` : ''}
+  <section class="fsec"><h4>Cosa</h4><label class="f">Nome<input type="text" id="x-nome" value="${esc(t.nome)}" placeholder="Es. Esame di ritualismo"></label></section>
+  <section class="fsec">${picker('xp', 'PG coinvolti')}</section>
+  <section class="fsec"><h4>Narratore <span class="opt">facoltativo</span></h4><input type="text" id="x-narr" list="narrs-x2" value="${esc(t.narratore)}" placeholder="Chi lo segue" aria-label="Narratore"><datalist id="narrs-x2">${narrs.map(n => `<option value="${esc(n)}">`).join('')}</datalist></section>
+  <section class="fsec"><h4>Quando <span class="opt">facoltativo</span></h4>
+    <label class="toggle"><input type="checkbox" id="x-on"${on ? ' checked' : ''}><span>Mettilo in timeline</span></label>
+    <div class="fgrid three" id="x-when"${on ? '' : ' hidden'}><label class="f">Giorno<select id="x-day">${e.days.map(d => `<option value="${esc(d.id)}"${d.id === t.day ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>
+    <label class="f">Dalle<input type="time" id="x-s" value="${esc(t.start)}" step="${(e.slot || 30) * 60}"></label><label class="f">Alle<input type="time" id="x-e" value="${esc(t00(t.end))}" step="${(e.slot || 30) * 60}"></label></div></section>
+  <section class="fsec"><h4>Note</h4><textarea id="x-note" aria-label="Note">${esc(t.note)}</textarea></section>`, {
+    onOk: async () => {
+      const o = { ...t, nome: $('#x-nome').value.trim(), narratore: $('#x-narr').value.trim(), note: $('#x-note').value.trim() };
+      if (!o.nome) { toast('Scrivi un nome'); return false; }
+      if ($('#x-on').checked) { o.day = $('#x-day').value; o.start = $('#x-s').value; o.end = t24($('#x-e').value); if (!o.start || !o.end) { toast('Indica dalle e alle'); return false; } }
+      else { o.day = ''; o.start = ''; o.end = ''; }
+      await save('trame', id, o); return true;
+    }, onDel: isNew ? null : () => del('trame', id)
+  });
+  $('#x-on').onchange = x => { $('#x-when').hidden = !x.target.checked; if (x.target.checked && !$('#x-s').value) { const d = e.days.find(y => y.id === $('#x-day').value) || e.days[0]; $('#x-s').value = d.start; $('#x-e').value = t00(hm(Math.min(tm(d.start) + 60, tm(d.end)))); } };
+  bindPicker($('#dlg'), 'xp', t.partecipanti);
+  setTimeout(() => isNew && $('#x-nome').focus(), 50);
+}
+function vTrame() {
+  const e = ev();
+  const ord = t => { const i = e.days.findIndex(d => d.id === t.day); return (i < 0 ? 99 : i) * 2000 + (tm(t.start) || 0); };
+  const sec = tipo => Object.entries(S.trame).filter(([, t]) => t.tipo === tipo).sort((a, b) => ord(a[1]) - ord(b[1]) || a[1].nome.localeCompare(b[1].nome));
+  const q = norm(S.filt.gq || '');
+  const pm = pid => q && S.people[pid] && norm(pfull(S.people[pid])).includes(q);
+  const col = ([id, t]) => {
+    const own = t.partecipanti || [], all = TL.partecipanti(t, S.people), viaG = all.filter(x => !own.includes(x));
+    const dim = q && !norm(t.nome + ' ' + t.narratore).includes(q) && !all.some(pm);
+    const errP = new Set(S.issues.filter(i => i.trama === id && i.persona && i.sev === 'err' && !i.ignored).map(i => i.persona));
+    const d = e.days.find(x => x.id === t.day), di = e.days.indexOf(d);
+    return `<div class="gcol${dim ? ' dimc' : ''}" style="--c:${esc(colTipo(t))}" data-g="${esc(id)}"><header>
+      <div class="tt"><h3 title="${esc(t.nome)}">${esc(t.nome)}</h3><span class="pgn">${all.length} PG</span></div>
+      <dl class="meta"><div><dt>Narratore</dt><dd>${t.narratore ? esc(t.narratore) : '<span class="muted">\u2014</span>'}</dd></div>
+      <div><dt>Quando</dt><dd>${d ? `<span class="dtag" style="--c:${esc(colDay(d, di))}">${esc(d.label)}</span> <b>${esc(t.start)}\u2013${esc(t.end)}</b>` : '<span class="muted">da collocare</span>'}</dd></div></dl>
+      <button class="btn sm ghost edit" data-edit="${esc(id)}">Modifica trama</button></header>
+    <ol>${own.map(pid => { const p = S.people[pid]; if (!p) return ''; const c = colPers(p); return `<li${pm(pid) ? ' class="hit"' : ''}>${c ? `<i class="dotc" style="background:${esc(c)}"></i>` : ''}<span>${esc(pname(p))}${p.nome && p.personaggio && p.ruolo !== 'Fullstaff' ? `<small>${esc(p.nome)}</small>` : ''}</span>${errP.has(pid) ? '<span class="err" title="Ha un\'incongruenza: vedi Controlli">!</span>' : ''}<button data-rm="${esc(pid)}" aria-label="Togli ${esc(pname(p))}">\u00d7</button></li>`; }).join('') || '<li class="emptyli">Nessun PG ancora</li>'}</ol>
+    ${viaG.length ? `<div class="via">Pi\u00f9 ${viaG.length} dai gruppi: ${esc((t.partecipantiGruppi || []).join(', '))}</div>` : ''}
+    <div class="foot">${picker('g-' + id, '', '', true)}</div></div>`;
+  };
+  const G = sec('Gruppo'), Rg = sec('Regno');
+  $('#view').innerHTML = `<div class="head"><div><h2>Trame di Gruppo e di Regno</h2><p>Chi partecipa a cosa. Scrivi un nome per aggiungerlo: se non esiste ti propongo quello pi\u00f9 simile.</p></div><span class="sp"></span><input type="search" class="psearch" id="g-q" placeholder="Cerca un PG o una trama" value="${esc(S.filt.gq || '')}"><button class="btn ghost" id="g-newg">Nuova Trama di Gruppo</button><button class="btn ghost" id="g-newr">Nuova Trama di Regno</button></div>
+  <div class="gtitle" style="margin-top:0">Trame di Gruppo <span>${G.length}</span></div><div class="gcols">${G.map(col).join('') || '<div class="empty">Nessuna Trama di Gruppo.</div>'}</div>
+  <div class="gtitle">Trame di Regno <span>${Rg.length}</span></div><div class="gcols">${Rg.map(col).join('') || '<div class="empty">Nessuna Trama di Regno.</div>'}</div>`;
+  for (const [id, t] of [...G, ...Rg]) {
+    const ids = [...(t.partecipanti || [])];
+    bindPicker($(`[data-g="${CSS.escape(id)}"]`), 'g-' + id, ids, list => { S.keepPicker = 'g-' + id; save('trame', id, { ...S.trame[id], partecipanti: [...list] }); render(); });
+  }
+  if (S.keepPicker) { const i = $(`[data-pk="${CSS.escape(S.keepPicker)}"] [data-in]`); S.keepPicker = null; i && i.focus({ preventScroll: true }); }
+  $('#g-q').oninput = x => { S.filt.gq = x.target.value; render(); const i = $('#g-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  $('#g-newg').onclick = () => editTrama(null, { tipo: 'Gruppo' });
+  $('#g-newr').onclick = () => editTrama(null, { tipo: 'Regno' });
+  $('#view').onclick = x => {
+    const b = x.target.closest('[data-edit],[data-rm]'); if (!b) return;
+    if (b.dataset.edit) return editTrama(b.dataset.edit);
+    const g = b.closest('[data-g]').dataset.g, t = S.trame[g];
+    save('trame', g, { ...t, partecipanti: (t.partecipanti || []).filter(p => p !== b.dataset.rm) });
+  };
+}
+const TFILT = [['', 'Tutti'], ['PNG', 'PNG'], ['Cucina', 'Cucina'], ['Magazzino', 'Magazzino'], ['Trucco', 'Trucco'], ['Foto', 'Foto'], ['Narratore', 'Narratori'], ['PG', 'Solo PG'], ['manca', 'Turni da sistemare'], ['inabili', 'Da attenzionare'], ['assenti', 'Assenti'], ['fs', 'Fullstaff']];
+function vTurni() {
+  const e = ev(), B = TL.allBlocks(e), f = S.filt, q = norm(f.uq || ''), rf = f.ur || '', bf = f.ub || '';
+  const blks = bf ? B.filter(b => b.id === bf) : B;
+  const dayAbs = (p, b) => p.presenze?.[b.day.id]?.stato === 'assente';
+  const absent = (p, b) => dayAbs(p, b) || p.turni?.[b.id] === 'Assente';
+  const nTurni = p => B.filter(b => TL.serv(p.turni?.[b.id])).length;
+  const pass = p => {
+    if (rf === 'fs') return p.ruolo === 'Fullstaff';
+    if (p.ruolo === 'Fullstaff') return false;
+    if (!rf) return true;
+    if (rf === 'inabili') return !!p.inabile;
+    if (rf === 'assenti') return blks.some(b => absent(p, b));
+    if (rf === 'manca') return nTurni(p) !== TL.wantFor(e, p);
+    if (rf === 'PG') return blks.every(b => !TL.serv(p.turni?.[b.id])) && blks.some(b => !absent(p, b));
+    return blks.some(b => p.turni?.[b.id] === rf);
+  };
+  const ppl = Object.entries(S.people).filter(([, p]) => pass(p) && (!q || norm(pfull(p) + ' ' + (p.pgCompleto || '') + ' ' + (p.gruppi || []).join(' ')).includes(q))).sort((a, b) => pname(a[1]).localeCompare(pname(b[1])));
+  const bad = new Set(S.issues.filter(i => i.sev === 'err' && !i.ignored && i.fx.some(x => x.t === 'turno')).flatMap(i => i.fx.filter(x => x.t === 'turno').map(x => x.persona + '|' + x.blk)));
+  const presentN = b => Object.values(S.people).filter(p => !absent(p, b));
+  const firstOfDay = new Set(e.days.map(d => d.blocks?.[0]?.id));
+  const foot = B.map(b => {
+    const pr = presentN(b), fsN = pr.filter(p => p.ruolo === 'Fullstaff').length, obj = Math.round(pr.length * (e.pngPercent || 0) / 100);
+    const cnt = RUOLI.map(r => [r, Object.values(S.people).filter(p => p.ruolo !== 'Fullstaff' && p.turni?.[b.id] === r).length]).filter(c => c[1]);
+    const serv = cnt.reduce((a, c) => a + c[1], 0) + fsN, nAbs = Object.values(S.people).filter(p => absent(p, b)).length;
+    if (nAbs) cnt.push(['Assente', nAbs]);
+    return `<td class="${firstOfDay.has(b.id) ? 'dsep' : ''}"><div class="fsum">${cnt.map(([r, c]) => `<div><i class="dotc" style="background:${RUOLICOL[r]}"></i>${r} <b>${c}</b></div>`).join('')}</div><div class="fserv${serv < obj ? ' low' : ''}">Servizio ${serv} su ${obj}</div><div class="muted">${e.pngPercent}% di ${pr.length}</div></td>`;
+  }).join('');
+  let elenco = '';
+  if (bf) {
+    const b = B.find(y => y.id === bf);
+    if (b) {
+      const tutti = Object.entries(S.people).filter(([, p]) => !q || norm(pfull(p) + ' ' + (p.pgCompleto || '') + ' ' + (p.gruppi || []).join(' ')).includes(q));
+      const gr = [...RUOLI.map(r => [r, RUOLICOL[r], tutti.filter(([, p]) => p.turni?.[b.id] === r)]),
+        ['Assenti', RUOLICOL.Assente, tutti.filter(([, p]) => absent(p, b))],
+        ['Giocano', '#9aa5ad', tutti.filter(([, p]) => !absent(p, b) && !TL.serv(p.turni?.[b.id]))]];
+      const vis = gr.filter(([n, , l]) => l.length && (!rf || rf === n || (rf === 'assenti' && n === 'Assenti') || (rf === 'PG' && n === 'Giocano') || ['manca', 'inabili', 'fs'].includes(rf)));
+      const nm = ([id, p]) => `<li><button data-p="${esc(id)}">${esc(pname(p))}${p.nome && p.personaggio && p.ruolo !== 'Fullstaff' ? ` <small>${esc(p.nome)}</small>` : ''}</button>${p.ruolo === 'Fullstaff' ? '<span class="tag fs">Staff</span>' : ''}${p.inabile ? '<span class="inb">DA ATTENZIONARE</span>' : ''}</li>`;
+      elenco = `<section class="card turnolist"><div class="sech"><h3>${esc(b.day.label)} \u00b7 ${esc(fasciaName(b.day, b))} <span class="muted small">${esc(b.start)}\u2013${esc(b.end)}</span></h3><button class="btn sm link" id="u-b-x">Chiudi elenco</button></div>
+        <div class="tlcols">${vis.map(([n, c, l]) => `<div class="tlcol" style="--rc:${c}"><h4><i class="dotc" style="background:${c}"></i>${n} <span class="cnt">${l.length}</span></h4><ul>${l.sort((a, z) => pname(a[1]).localeCompare(pname(z[1]))).map(nm).join('')}</ul></div>`).join('') || '<p class="muted" style="margin:0">Nessuno.</p>'}</div></section>`;
+    }
+  }
+  $('#view').innerHTML = `<div class="head"><div><h2>Turni di servizio</h2><p>PNG, cucina, magazzino, trucco, foto e narratore sono turni di servizio. Quanti ne spettano dipende dai giorni di presenza (regola in Evento): il totale diventa rosso se non torna. \u00abImporta iscritti\u00bb legge il riepilogo del portale (PDF, Excel o CSV).</p></div><span class="sp"></span><input type="search" class="psearch" id="u-q" placeholder="Cerca socio, PG o gruppo" value="${esc(f.uq || '')}"><label class="btn pri" style="cursor:pointer">Importa iscritti<input type="file" id="u-imp" accept=".pdf,.xlsx,.xls,.csv" hidden></label><button class="btn ghost" id="u-auto">Proponi i turni mancanti</button><button class="btn ghost" id="u-new">Nuova persona</button></div>
+  <div class="tools"><div class="seg" role="group" aria-label="Filtra per turno">${TFILT.map(([v, l]) => { const col = RUOLICOL[v] || (v === 'assenti' ? RUOLICOL.Assente : ''); return `<button data-rf="${v}" aria-pressed="${v === rf}">${col ? `<i class="dotc" style="background:${col}"></i> ` : ''}${l}</button>`; }).join('')}</div>
+  <select id="u-b" aria-label="In quale turno"><option value="">Scegli un turno per l'elenco\u2026</option>${B.map(b => `<option value="${esc(b.id)}"${b.id === bf ? ' selected' : ''}>${esc(b.day.label)} \u00b7 ${esc(fasciaName(b.day, b))}</option>`).join('')}</select>
+  <span class="muted small">${ppl.length} persone</span></div>
+  ${elenco}
+  <div class="mx"><table><thead><tr><th class="corner0"></th>${e.days.map((d, di) => `<th class="dsep dayh" style="--c:${esc(colDay(d, di))}" colspan="${(d.blocks || []).length || 1}">${esc(d.label)}</th>`).join('')}<th class="totc"></th></tr>
+  <tr><th class="corner0 pl">Persona</th>${e.days.map((d, di) => (d.blocks || []).length ? d.blocks.map((b, i) => `<th class="subh${i ? '' : ' dsep'}${b.id === bf ? ' sel' : ''}" style="--c:${esc(colDay(d, di))}"><b>${esc(fasciaName(d, b))}</b><span>${esc(b.start)}\u2013${esc(b.end)}</span>${b.cs || b.ce ? `<span class="cuch">Cucina ${esc(b.cs || b.start)}\u2013${esc(b.ce || b.end)}</span>` : ''}</th>`).join('') : '<th class="dsep">\u2014</th>').join('')}<th class="totc">Tot.</th></tr></thead>
+  <tbody>${ppl.map(([id, p]) => {
+    const n = nTurni(p);
+    return `<tr><th><button data-p="${esc(id)}">${colPers(p) ? `<i class="dotc" style="background:${esc(colPers(p))}"></i>` : ''}<span class="nm">${esc(pname(p))}${p.nome && p.personaggio && p.ruolo !== 'Fullstaff' ? `<small>${esc(p.nome)}</small>` : ''}</span>${p.inabile ? '<span class="inb">DA ATTENZIONARE</span>' : ''}</button></th>${B.map(b => {
+      const r0 = p.turni?.[b.id] || '', r = !r0 && dayAbs(p, b) ? 'Assente' : r0, abs = r === 'Assente';
+      const st = r ? `--rc:${RUOLICOL[r] || '#5b6b7d'};--tc:#fff;--fw:${abs ? 800 : 600}` : '';
+      return `<td class="${bad.has(id + '|' + b.id) ? 'x ' : ''}${firstOfDay.has(b.id) ? 'dsep' : ''}${bf && b.id !== bf ? ' faded' : ''}"><select class="${r || abs ? 'filled' : ''}" data-pid="${esc(id)}" data-b="${esc(b.id)}" style="${st}" aria-label="${esc(pname(p))} ${esc(b.day.label)} ${esc(b.name)}"${S.ro ? ' disabled' : ''}>${roleOpts(r)}</select></td>`;
+    }).join('')}<td class="n${p.ruolo !== 'Fullstaff' && n !== TL.wantFor(e, p) ? ' bad' : ''}" title="Previsti: ${p.ruolo === 'Fullstaff' ? '\u2014' : TL.wantFor(e, p)}">${n}<small class="wnt">/${p.ruolo === 'Fullstaff' ? '\u2014' : TL.wantFor(e, p)}</small></td></tr>`;
+  }).join('') || `<tr><td colspan="${B.length + 2}" class="empty">Nessuno corrisponde ai filtri.</td></tr>`}</tbody><tfoot><tr><th>Riepilogo</th>${foot}<td></td></tr></tfoot></table></div>`;
+  $('#u-q').oninput = x => { f.uq = x.target.value; render(); const i = $('#u-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  $('#u-new').onclick = () => editPersona();
+  $('#u-auto').onclick = autoTurni;
+  $('#u-b').onchange = x => { f.ub = x.target.value; render(); };
+  $('#u-b-x') && ($('#u-b-x').onclick = () => { f.ub = ''; render(); });
+  $('#u-imp').onchange = x => { const fl = x.target.files[0]; x.target.value = ''; importIscritti(fl); };
+  $('#view').onchange = x => {
+    const s = x.target.closest('select[data-pid]'); if (!s) return;
+    const p = clone(S.people[s.dataset.pid]); p.turni ||= {};
+    const b = B.find(y => y.id === s.dataset.b);
+    if (b && p.presenze?.[b.day.id]?.stato === 'assente' && s.value !== 'Assente') { delete p.presenze[b.day.id]; for (const o of b.day.blocks || []) if (o.id !== b.id && !p.turni[o.id]) p.turni[o.id] = 'Assente'; }
+    if (s.value) p.turni[s.dataset.b] = s.value; else delete p.turni[s.dataset.b];
+    const prev = clone(S.people[s.dataset.pid]), before = issKeys(s.dataset.pid);
+    save('people', s.dataset.pid, p); checkChange(s.dataset.pid, before, prev);
+  };
+  $('#view').onclick = x => {
+    const r = x.target.closest('[data-rf]'); if (r) { f.ur = r.dataset.rf; return render(); }
+    const b = x.target.closest('[data-p]'); if (b) editPersona(b.dataset.p);
+  };
+}
+function linkMsg(i) {
+  let h = esc(i.msg);
+  for (const id of [i.persona, i.persona2]) {
+    const p = S.people[id]; if (!p) continue;
+    for (const nm of [pfull(p), pname(p)]) { const e = esc(nm); const k = h.indexOf(e); if (k >= 0) { h = h.slice(0, k) + `<button type="button" class="plink" data-pp="${esc(id)}">${e}</button>` + h.slice(k + e.length); break; } }
+  }
+  return h;
+}
+const ppop = document.createElement('div'); ppop.className = 'ppop'; ppop.setAttribute('role', 'dialog'); document.body.appendChild(ppop);
+document.addEventListener('click', e => {
+  const b = e.target.closest('.plink');
+  if (b) {
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.pp, p = S.people[id]; if (!p) return;
+    const ev0 = ev(), B = TL.allBlocks(ev0);
+    const tur = B.filter(x => p.turni?.[x.id]).map(x => `<span class="chip" style="padding:1px 8px"><i style="background:${RUOLICOL[p.turni[x.id]] || '#5b6b7d'}"></i>${esc(x.day.label.replace('Giorno ', 'G'))} ${esc(fasciaName(x.day, x).replace(' fascia', ''))}: ${esc(p.turni[x.id])}</span>`).join('');
+    ppop.innerHTML = `<div class="pph"><b>${esc(p.ruolo === 'Fullstaff' ? p.nome || p.personaggio : p.personaggio || p.nome)}</b>${p.inabile ? '<span class="inb">DA ATTENZIONARE</span>' : ''}</div>
+      <dl class="meta"><div><dt>Giocatore</dt><dd>${p.nome ? esc(p.nome) : '<span class="muted">non indicato</span>'}</dd></div>
+      ${p.pgCompleto ? `<div><dt>PG</dt><dd>${esc(p.pgCompleto)}</dd></div>` : ''}
+      <div><dt>Ruolo</dt><dd>${esc(p.ruolo || 'PG')}</dd></div>
+      ${p.ruolo !== 'Fullstaff' ? `<div><dt>Turni</dt><dd>${TL.allBlocks(ev0).filter(x => TL.serv(p.turni?.[x.id])).length} su ${TL.wantFor(ev0, p)} previsti</dd></div>` : ''}</dl>
+      ${tur ? `<div class="chips">${tur}</div>` : ''}
+      <button type="button" class="btn sm pri" data-open="${esc(id)}">Apri la scheda</button>`;
+    ppop.classList.add('on');
+    const r = b.getBoundingClientRect(), w = ppop.offsetWidth, hh = ppop.offsetHeight;
+    ppop.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left)) + 'px';
+    ppop.style.top = (r.bottom + hh + 8 > innerHeight ? Math.max(8, r.top - hh - 6) : r.bottom + 6) + 'px';
+    return;
+  }
+  const o = e.target.closest('.ppop [data-open]');
+  if (o) { ppop.classList.remove('on'); editPersona(o.dataset.open); return; }
+  if (!e.target.closest('.ppop')) ppop.classList.remove('on');
+}, true);
+addEventListener('scroll', () => ppop.classList.remove('on'), true);
+const issKeys = pid => new Set(TL.checks(ev(), S.people, S.trame).filter(i => (i.persona === pid || i.persona2 === pid || i.cat === 'PNG') && !i.ignored && i.sev !== 'info').map(i => i.key));
+function checkChange(pid, before, prev) {
+  const all = TL.checks(ev(), S.people, S.trame);
+  const now = all.filter(i => (i.persona === pid || i.persona2 === pid || i.cat === 'PNG') && !i.ignored && i.sev !== 'info');
+  const nuovi = now.filter(i => !before.has(i.key));
+  if (!nuovi.length) return;
+  const p = S.people[pid];
+  setTimeout(() => {
+    modal('Attenzione: il cambio crea un problema', `
+    <section class="fsec warnsec"><p style="margin:0">Hai appena modificato i turni di <b>${esc(pfull(p))}</b>. Ecco cosa non torna pi\u00f9:</p>
+    ${nuovi.map(i => `<div class="issl"><span class="ic ${i.sev}">${i.sev === 'err' ? '!' : '?'}</span><span>${esc(i.msg)}</span></div>`).join('')}</section>
+    <div class="row" style="justify-content:flex-start"><button class="btn dan" id="ch-undo" style="flex:0 0 auto">Annulla il cambio</button><a class="btn ghost" href="#controlli" data-close style="flex:0 0 auto">Vai ai Controlli</a></div>`, { ok: 'Lascia cos\u00ec', cancel: false, onOk: () => true });
+    $('#ch-undo').onclick = async () => { await save('people', pid, prev); closeModal(); toast('Cambio annullato'); };
+  }, 60);
+}
+function fxHTML(f, i) {
+  const e = ev(), P = id => S.people[id], T = id => S.trame[id];
+  switch (f.t) {
+    case 'turno': { const p = P(f.persona), b = TL.allBlocks(e).find(x => x.id === f.blk); if (!p || !b) return ''; return `<label class="f">Turno di ${esc(pname(p))} \u00b7 ${esc(b.day.label)} ${esc(b.name)}<select data-fx="turno" data-p="${esc(f.persona)}" data-b="${esc(f.blk)}">${roleOpts(p.turni?.[f.blk])}</select></label>`; }
+    case 'turni': { const p = P(f.persona); if (!p) return ''; return `<div class="grp"><span class="lbl">Turni di ${esc(pname(p))}</span>${TL.allBlocks(e).map(b => `<label class="f">${esc(b.day.label.replace('Giorno ', 'G'))} ${esc(b.name)}<select data-fx="turno" data-p="${esc(f.persona)}" data-b="${esc(b.id)}">${roleOpts(p.turni?.[b.id])}</select></label>`).join('')}</div>`; }
+    case 'togli': { const t = T(f.trama), p = P(f.persona); if (!t || !p || !(t[f.as] || []).includes(f.persona)) return ''; return `<button class="btn sm ghost" data-act="togli" data-t="${esc(f.trama)}" data-p="${esc(f.persona)}" data-as="${f.as}">Togli ${esc(pname(p))} da \u00ab${esc(t.nome)}\u00bb${f.as === 'png' ? ' (PNG)' : ''}</button>`; }
+    case 'orario': { const t = T(f.trama); if (!t) return ''; return `<div class="grp"><span class="lbl">Orario di \u00ab${esc(t.nome)}\u00bb</span><select data-fx="tday" data-t="${esc(f.trama)}" aria-label="Giorno"><option value="">Da collocare</option>${e.days.map(d => `<option value="${esc(d.id)}"${d.id === t.day ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select><input type="time" data-fx="ts" data-t="${esc(f.trama)}" value="${esc(t.start || '')}" step="${(e.slot || 30) * 60}" aria-label="Inizio"><input type="time" data-fx="te" data-t="${esc(f.trama)}" value="${esc(t00(t.end))}" step="${(e.slot || 30) * 60}" aria-label="Fine"></div>`; }
+    case 'narratore': { const t = T(f.trama); if (!t) return ''; return `<label class="f">Narratore di \u00ab${esc(t.nome)}\u00bb<input type="text" data-fx="narr" data-t="${esc(f.trama)}" value="${esc(t.narratore || '')}" list="narrs-c"></label>`; }
+    case 'pngnum': { const t = T(f.trama); if (!t) return ''; return `<label class="f">PNG richiesti<input type="number" min="0" data-fx="pngn" data-t="${esc(f.trama)}" value="${+t.pngRichiesti || 0}"></label>`; }
+    case 'presenza': { const p = P(f.persona), d = e.days.find(x => x.id === f.day); if (!p || !d) return ''; const pr = p.presenze?.[d.id] || {}; return `<div class="grp"><span class="lbl">Presenza di ${esc(pname(p))} \u00b7 ${esc(d.label)}</span><select data-fx="pst" data-p="${esc(f.persona)}" data-d="${esc(d.id)}">${PRES.map(([v, l]) => `<option value="${v}"${v === (pr.stato || 'presente') ? ' selected' : ''}>${l}</option>`).join('')}</select><input type="time" data-fx="pda" data-p="${esc(f.persona)}" data-d="${esc(d.id)}" value="${esc(pr.da || '')}" aria-label="Dalle"><input type="time" data-fx="pa" data-p="${esc(f.persona)}" data-d="${esc(d.id)}" value="${esc(pr.a || '')}" aria-label="Alle"></div>`; }
+    case 'inabile': { const p = P(f.persona); if (!p) return ''; return `<label class="cp small"><input type="checkbox" data-fx="inab" data-p="${esc(f.persona)}"${p.inabile ? ' checked' : ''}> ${esc(pname(p))} \u00e8 da attenzionare</label>`; }
+    case 'unisci': { const a = P(f.persona), b = P(f.persona2); if (!a || !b) return ''; return `<span class="lbl">Se \u00e8 la stessa persona, uniscile: trame e turni passano a quella che tieni</span><button class="btn sm" data-act="unisci" data-keep="${esc(f.persona)}" data-drop="${esc(f.persona2)}">Tieni ${esc(pfull(a))}</button><button class="btn sm" data-act="unisci" data-keep="${esc(f.persona2)}" data-drop="${esc(f.persona)}">Tieni ${esc(pfull(b))}</button>`; }
+    case 'abbina': { const a = P(f.persona); const cs = (f.cands || []).filter(id => S.people[id]); if (!a || !cs.length) return ''; return `<span class="lbl">Abbina ${esc(a.nome)} al suo personaggio</span><select data-abb="${esc(f.persona)}">${cs.map(id => `<option value="${esc(id)}">${esc(pname(S.people[id]))}</option>`).join('')}</select><button class="btn sm" data-act="abbina" data-who="${esc(f.persona)}">Abbina</button>`; }
+    case 'narrnomi': return `<span class="lbl">Correggi in tutte le trame</span><button class="btn sm" data-act="narr" data-from="${esc(f.b)}" data-to="${esc(f.a)}">Usa \u00ab${esc(f.a)}\u00bb</button><button class="btn sm" data-act="narr" data-from="${esc(f.a)}" data-to="${esc(f.b)}">Usa \u00ab${esc(f.b)}\u00bb</button>`;
+    case 'deficit': {
+      const d = e.days.find(x => x.id === f.day); if (!d) return '';
+      const act = Object.entries(S.trame).filter(([, t]) => t.day === d.id && TL.scheduled(t, e) && tm(t.start) < f.b && f.a < tm(t.end));
+      const blk = (d.blocks || []).find(b => tm(b.start) <= f.a && f.a < tm(b.end));
+      const busy = new Set(act.flatMap(([, t]) => [...TL.partecipanti(t, S.people), ...(t.png || [])]));
+      const cand = blk ? Object.entries(S.people).filter(([id, p]) => p.ruolo !== 'Fullstaff' && !p.turni?.[blk.id] && !busy.has(id) && TL.presentAt(p, d, f.a, f.b))
+        .map(([id, p]) => [id, p, TL.allBlocks(e).filter(b => TL.serv(p.turni?.[b.id])).length]).sort((a, b) => a[2] - b[2] || pname(a[1]).localeCompare(pname(b[1]))).slice(0, 10) : [];
+      return `<div class="grp"><span class="lbl">PNG richiesti dalle trame in quella fascia</span>${act.map(([id, t]) => `<label class="f">${esc(t.nome)}<input type="number" min="0" data-fx="pngn" data-t="${esc(id)}" value="${+t.pngRichiesti || 0}"></label>`).join('')}</div>
+      ${blk ? `<div class="grp"><span class="lbl">Metti di turno PNG in \u00ab${esc(blk.name)}\u00bb (liberi, con meno turni)</span>${cand.map(([id, p, n]) => `<button class="btn sm" data-act="png" data-p="${esc(id)}" data-b="${esc(blk.id)}">+ ${esc(pname(p))} <span class="muted">${n}</span></button>`).join('') || '<span class="muted small">Nessuno libero in quella fascia.</span>'}</div>` : ''}`;
+    }
+    case 'apri': return `<button class="btn sm ghost" data-act="apri" data-t="${esc(f.trama)}">Apri la trama</button>`;
+    case 'evento': return `<a class="btn sm ghost" href="#evento">Vai a Evento</a>`;
+  }
+  return '';
+}
+function vControlli() {
+  const e = ev(), f = S.filt, cat = f.cc || '';
+  const I = S.issues, act = I.filter(i => !i.ignored), ign = I.filter(i => i.ignored);
+  const cats = [...new Set(act.map(i => i.cat))];
+  const cq = norm(f.kq || '');
+  const list = (f.showIgn ? ign : act).filter(i => (!cat || i.cat === cat) && (!cq || norm(i.msg).includes(cq)));
+  const n = s => act.filter(i => i.sev === s).length;
+  $('#view').innerHTML = `<div class="head"><div><h2>Controlli</h2><p>Correggi direttamente qui: la modifica vale ovunque, in timeline, turni e PDF.</p></div><span class="sp"></span><input type="search" class="psearch" id="k-q" placeholder="Cerca un nome o una trama" value="${esc(f.kq || '')}"></div>
+  <div class="stats"><div class="stat"><b style="color:var(--cor)">${n('err')}</b>Incongruenze</div><div class="stat"><b style="color:var(--amb)">${n('warn')}</b>Avvisi</div><div class="stat"><b>${n('info')}</b>Da collocare</div></div>
+  <div class="tools"><div class="seg">${['', ...cats].map(c => `<button data-c="${esc(c)}" aria-pressed="${c === cat && !f.showIgn}">${esc(c || 'Tutti')}${c ? ` ${act.filter(i => i.cat === c).length}` : ''}</button>`).join('')}${ign.length ? `<button data-ign aria-pressed="${!!f.showIgn}">Va bene cos\u00ec ${ign.length}</button>` : ''}</div></div>
+  <datalist id="narrs-c">${narrList().map(x => `<option value="${esc(x)}">`).join('')}</datalist>
+  <div class="list">${list.map((i, k) => {
+    const fx = i.fx.map(x => fxHTML(x, i)).filter(Boolean);
+    const editable = fx.some(h => /data-fx=/.test(h));
+    return `<div class="iss${i.ignored ? ' ign' : ''}" data-k="${k}"><span class="ic ${i.sev}">${i.sev === 'err' ? '!' : i.sev === 'warn' ? '?' : 'i'}</span><div class="ib"><div>${linkMsg(i)}<small>${esc(i.cat)}</small></div>
+    ${fx.length || i.sev !== 'err' ? `<div class="fx">${fx.join('')}${editable ? '<button class="btn sm pri" data-act="salva">Salva</button>' : ''}${i.sev !== 'err' ? `<button class="btn sm link" data-act="${i.ignored ? 'ripristina' : 'ignora'}" title="${i.ignored ? 'Torna tra gli avvisi da sistemare' : 'Lo so, \u00e8 un\'eccezione: l\'avviso resta salvato in \u00abVa bene cos\u00ec\u00bb e non cambia niente nei dati'}">${i.ignored ? 'Rimetti tra gli avvisi' : 'Va bene cos\u00ec'}</button>` : ''}</div>` : ''}</div></div>`;
+  }).join('') || `<div class="empty">${f.showIgn ? 'Nessun avviso segnato come \u00abva bene cos\u00ec\u00bb.' : 'Nessuna incongruenza: la timeline torna.'}</div>`}</div>`;
+  const V = $('#view');
+  $('#k-q').oninput = x => { f.kq = x.target.value; render(); const i = $('#k-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); };
+  V.onclick = async x => {
+    const c = x.target.closest('[data-c]'); if (c) { f.cc = c.dataset.c; f.showIgn = false; return render(); }
+    if (x.target.closest('[data-ign]')) { f.showIgn = !f.showIgn; f.cc = ''; return render(); }
+    const b = x.target.closest('[data-act]'); if (!b) return;
+    const card = b.closest('.iss[data-k]'), iss = list[+card.dataset.k], a = b.dataset.act;
+    if (a === 'salva') return applyFx(card);
+    if (a === 'togli') { const t = S.trame[b.dataset.t]; await save('trame', b.dataset.t, { ...t, [b.dataset.as]: (t[b.dataset.as] || []).filter(p => p !== b.dataset.p) }); toast('Fatto'); }
+    else if (a === 'abbina') { const sel = card.querySelector('[data-abb]'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Conferma: \u00e8 ' + pname(S.people[sel.value]); return; } await mergePeople(sel.value, b.dataset.who); }
+    else if (a === 'unisci') { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Conferma: unisci'; return; } await mergePeople(b.dataset.keep, b.dataset.drop); }
+    else if (a === 'narr') { for (const [id, t] of Object.entries(S.trame)) { const tk = TL.narrTokens(t.narratore); if (tk.some(z => z.toUpperCase() === b.dataset.from)) await save('trame', id, { ...t, narratore: String(t.narratore).replace(new RegExp(b.dataset.from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), b.dataset.to) }); } toast('Narratore corretto in tutte le trame'); }
+    else if (a === 'png') { const p = clone(S.people[b.dataset.p]); p.turni ||= {}; p.turni[b.dataset.b] = 'PNG'; await save('people', b.dataset.p, p); toast(`${pname(p)} ora \u00e8 di turno PNG`); }
+    else if (a === 'apri') editTrama(b.dataset.t);
+    else if (a === 'ignora' || a === 'ripristina') { const o = clone(e); const s = new Set(o.ignora || []); a === 'ignora' ? s.add(iss.key) : s.delete(iss.key); o.ignora = [...s]; await save('event', S.cur, o); }
+  };
+}
+async function applyFx(card) {
+  const P = {}, T = {};
+  const gp = id => P[id] ||= clone(S.people[id]), gt = id => T[id] ||= clone(S.trame[id]);
+  for (const el of card.querySelectorAll('[data-fx]')) {
+    const d = el.dataset, v = el.type === 'checkbox' ? el.checked : el.value;
+    if (d.fx === 'turno') { const p = gp(d.p); p.turni ||= {}; if (v) p.turni[d.b] = v; else delete p.turni[d.b]; }
+    else if (d.fx === 'tday') gt(d.t).day = v;
+    else if (d.fx === 'ts') gt(d.t).start = v;
+    else if (d.fx === 'te') gt(d.t).end = t24(v);
+    else if (d.fx === 'narr') gt(d.t).narratore = v.trim();
+    else if (d.fx === 'pngn') gt(d.t).pngRichiesti = +v || 0;
+    else if (d.fx === 'inab') gp(d.p).inabile = v;
+    else if (/^(pst|pda|pa)$/.test(d.fx)) { const p = gp(d.p); p.presenze ||= {}; const pr = (p.presenze[d.d] ||= { stato: 'presente' }); if (d.fx === 'pst') pr.stato = v; else if (d.fx === 'pda') pr.da = v; else pr.a = v; }
+  }
+  for (const [id, t] of Object.entries(T)) { if (t.day && (!t.start || !t.end)) return toast('Indica inizio e fine della trama'); if (!t.day) { t.start = ''; t.end = ''; } }
+  for (const p of Object.values(P)) for (const [k, pr] of Object.entries(p.presenze || {})) if (pr.stato === 'presente') delete p.presenze[k];
+  const changed = [...Object.entries(P).filter(([id, p]) => JSON.stringify(p) !== JSON.stringify(S.people[id])).map(([id, p]) => save('people', id, p)),
+    ...Object.entries(T).filter(([id, t]) => JSON.stringify(t) !== JSON.stringify(S.trame[id])).map(([id, t]) => save('trame', id, t))];
+  if (!changed.length) return toast('Nessuna modifica da salvare');
+  document.activeElement?.blur(); await Promise.all(changed); toast('Salvato'); render();
+}
+function vEvento() {
+  const e0 = ev();
+  if (!S.draft || S.draft._id !== S.cur) S.draft = { ...clone(e0), _id: S.cur };
+  const e = S.draft;
+  e.colori ||= { tipi: { ...TIPICOL }, gruppi: {} }; e.colori.gruppi ||= {};
+  const tipi = [...new Set([...TIPI, ...Object.keys(e.colori.tipi || {})])];
+  const b0 = clone(e0); b0.colori ||= { tipi: { ...TIPICOL }, gruppi: {} }; b0.colori.gruppi ||= {};
+  const stab = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).filter(x => x !== '_id').sort().map(x => [x, v[x]])) : v);
+  const dirty = stab(e) !== stab(b0);
+  const trow = (kind, di, i, x) => `<div class="trow"><input type="text" data-${kind}="${di}.${i}" data-k="name" value="${esc(x.name)}" aria-label="Nome"><input type="time" data-${kind}="${di}.${i}" data-k="start" value="${esc(x.start)}" aria-label="Inizio"><i>\u2013</i><input type="time" data-${kind}="${di}.${i}" data-k="end" value="${esc(t00(x.end))}" aria-label="Fine"><button class="x" data-rm-${kind}="${di}.${i}" aria-label="Rimuovi">\u00d7</button></div>`;
+  const crow = (di, i, b) => `<div class="trow cuc"><span class="clab"><i class="dotc" style="background:${RUOLICOL.Cucina}"></i>Cucina</span><input type="time" data-b="${di}.${i}" data-k="cs" value="${esc(b.cs || '')}" aria-label="Inizio turno cucina" title="Vuoto = inizio della fascia"><i>\u2013</i><input type="time" data-b="${di}.${i}" data-k="ce" value="${esc(t00(b.ce || ''))}" aria-label="Fine turno cucina" title="Vuoto = fine della fascia"><span></span></div>`;
+  $('#view').innerHTML = `<div class="head"><div><h2>Impostazioni evento</h2><p>Giorni, orari, turni di servizio, pasti e colori. ${dirty ? '<b style="color:var(--amb)">Modifiche non salvate.</b>' : ''}</p></div><span class="sp"></span><button class="btn pri" id="ev-save"${dirty ? '' : ' disabled'}>Salva modifiche</button></div>
+  <div class="card set3">
+    <label class="f">Nome dell'evento<input type="text" data-g="name" value="${esc(e.name)}"></label>
+    <label class="f">Durata di una fascia<select data-g="slot" data-num>${[15, 30, 60].map(x => `<option value="${x}"${x === e.slot ? ' selected' : ''}>${x} minuti</option>`).join('')}</select></label>
+    <label class="f">Presenti in servizio per turno<span class="cp"><input type="number" data-g="pngPercent" data-num min="0" max="100" value="${e.pngPercent}" style="width:90px"> %</span></label>
+  </div>
+  <div class="gtitle">Turni di servizio previsti <span>in base ai giorni di presenza</span></div>
+  <div class="card rule">${Array.from({ length: e.days.length }, (_, i) => e.days.length - i).map(k => { const a = e.days.length - k; return `<div class="rrow"><span><b>${k === e.days.length ? `Presente tutti i ${k} giorni` : k === 1 ? 'Presente un solo giorno' : `Presente ${k} giorni`}</b>${a && k > 1 ? `<small>assente ${a} ${a === 1 ? 'giorno' : 'giorni'}</small>` : ''}</span><span class="rarr">\u2192</span><label class="cp"><input type="number" min="0" max="${(TL.allBlocks(e).length)}" data-rule="${k}" value="${TL.ruleTurni(e, k)}" aria-label="Turni previsti"> <span class="small muted">turni</span></label></div>`; }).join('')}
+  <p class="help">Chi c'\u00e8 anche solo per una parte del giorno conta come presente; i giorni segnati \u00abSost.\u00bb dal portale non contano. Chi non rispetta la regola compare nei Controlli e in rosso nella tabella Turni. I fullstaff sono esclusi.</p></div>
+  <div class="gtitle">Giorni <span>${e.days.length} \u00b7 i turni sono le fasce in cui cambiano PNG, cucina, magazzino e trucco</span></div>
+  <div class="evgrid">${e.days.map((d, di) => `<section class="daycol" style="--pet:${esc(colDay(d, di))}"><header><input type="text" data-d="${di}" data-k="label" value="${esc(d.label)}" aria-label="Nome del giorno"><input type="color" data-d="${di}" data-k="colore" value="${esc(colDay(d, di))}" aria-label="Colore del giorno"><button class="x" data-rm-day="${di}" aria-label="Rimuovi giorno" title="Rimuovi giorno">\u00d7</button></header>
+    <div class="part"><h4>Orario</h4><div class="trow h"><span class="small muted" style="padding-right:6px">Dalle</span><input type="time" data-d="${di}" data-k="start" value="${esc(d.start)}" aria-label="Inizio giornata"><i>\u2013</i><input type="time" data-d="${di}" data-k="end" value="${esc(t00(d.end))}" aria-label="Fine giornata"></div></div>
+    <div class="part"><h4>Turni di servizio <button class="btn sm link" data-add-b="${di}">+ Aggiungi</button></h4>${(d.blocks || []).map((b, i) => trow('b', di, i, b) + crow(di, i, b)).join('') || '<span class="muted small">Nessun turno</span>'}<p class="help">\u00abCucina\u00bb indica quando lavora davvero chi \u00e8 di turno in cucina in quella fascia. Se lasci vuoto vale tutta la fascia.</p></div>
+    <div class="part"><h4>Pasti <button class="btn sm link" data-add-m="${di}">+ Aggiungi</button></h4>${(d.meals || []).map((m, i) => trow('m', di, i, m)).join('') || '<span class="muted small">Nessun pasto</span>'}</div>
+  </section>`).join('')}
+  <button class="daycol btn ghost" id="ev-ad" style="min-height:96px;border-style:dashed;font-family:Lora,serif;font-size:17px">+ Aggiungi giorno</button></div>
+  <div class="gtitle">Colori</div>
+  <div class="card sec" style="gap:16px"><h4>Tipi di trama</h4><div class="swgrid">${tipi.map(t => `<label class="sw"><input type="color" data-ct="${esc(t)}" value="${esc(e.colori.tipi[t] || TIPICOL[t] || '#5b6b7d')}"><span>${esc(t)}</span>${TIPI.includes(t) ? '' : `<button class="x" data-rm-tipo="${esc(t)}" aria-label="Rimuovi">\u00d7</button>`}</label>`).join('')}
+    <div class="sw" style="background:none;border:1px dashed var(--line)"><input type="text" id="ev-nt" placeholder="Nuovo tipo" style="min-height:34px;padding:4px 8px;font-size:14px;border:0;background:none"><button class="btn sm link" id="ev-at">+</button></div></div>
+  <h4>Gruppi e Regni</h4>${allGroups().length ? `<div class="swgrid">${allGroups().map(g => `<label class="sw"><input type="color" data-cg="${esc(norm(g))}" value="${esc(e.colori.gruppi[norm(g)] || hashCol(g))}"><span>${esc(g)}</span></label>`).join('')}</div>` : '<span class="muted small">Compaiono qui appena assegni un gruppo a qualcuno (tocca un nome nella scheda Turni).</span>'}</div>
+  <div class="gtitle">Dati</div>
+  <div class="card row" style="align-items:center;gap:10px;flex-wrap:wrap"><button class="btn ghost" id="ev-exp" style="flex:0 0 auto">Scarica una copia</button>${noAdmin() ? '' : `<label class="btn ghost" style="flex:0 0 auto">Importa da file<input type="file" accept=".json" id="e-imp" hidden></label><button class="btn ghost" id="ev-new" style="flex:0 0 auto">Nuovo evento</button>`}${S.mode === 'gas' && S.admin ? '<button class="btn ghost" id="ev-acc" style="flex:0 0 auto">Accessi e codici</button>' : ''}<span class="sp"></span>${noAdmin() ? '' : '<button class="btn dan" id="ev-del" style="flex:0 0 auto">Elimina evento</button>'}</div>`;
+  const V = $('#view'), mark = () => { const b = $('#ev-save'); b.disabled = false; };
+  const pick = (k, s) => { const [a, b] = s.split('.').map(Number); return e.days[a][k][b]; };
+  V.oninput = x => {
+    const t = x.target, ds = t.dataset, val = 'num' in ds ? +t.value : t.value;
+    if (ds.g) e[ds.g] = val;
+    else if (ds.d) e.days[+ds.d][ds.k] = ds.k === 'end' ? t24(val) : val;
+    else if (ds.b) { const bb = pick('blocks', ds.b), v2 = ds.k === 'end' || ds.k === 'ce' ? t24(val) : val; if (v2) bb[ds.k] = v2; else delete bb[ds.k]; }
+    else if (ds.m) pick('meals', ds.m)[ds.k] = ds.k === 'end' ? t24(val) : val;
+    else if (ds.rule) { e.turniPerGiorni = { ...(e.turniPerGiorni || {}), [ds.rule]: val === '' ? '' : +val }; if (+ds.rule === e.days.length) e.pngTurni = +val || 0; }
+    else if (ds.ct) e.colori.tipi[ds.ct] = val;
+    else if (ds.cg) e.colori.gruppi[ds.cg] = val;
+    else return;
+    mark();
+  };
+  V.onchange = x => { if (x.target.matches('select,[type=color]')) render(); };
+  V.onclick = async x => {
+    const t = x.target.closest('button'); if (!t) return; const ds = t.dataset;
+    if (t.id === 'ev-save') { const { _id, ...o } = e; o.avvisi = ev().avvisi || []; o.ignora = ev().ignora || []; await save('event', S.cur, o); S.draft = null; toast('Evento salvato'); render(); }
+    else if (t.id === 'ev-ad') { const n = e.days.length + 1; let id = 'g' + n; while (e.days.some(d => d.id === id)) id += 'x'; const prev = e.days.at(-1); e.days.push({ id, label: 'Giorno ' + n, start: '11:00', end: '24:00', blocks: [{ id: uid('b'), name: 'Turno unico', start: '11:00', end: '24:00' }], meals: clone(prev?.meals || []) }); render(); }
+    else if (ds.rmDay) { if (ds.sure) { e.days.splice(+ds.rmDay, 1); render(); } else { ds.sure = 1; t.textContent = '?'; t.title = 'Tocca di nuovo per rimuovere il giorno'; t.style.background = 'var(--cor)'; t.style.color = '#fff'; } }
+    else if (ds.addB) { const d = e.days[+ds.addB]; d.blocks ||= []; const last = d.blocks.at(-1); d.blocks.push({ id: uid('b'), name: (d.blocks.length + 1) + '\u00b0 turno', start: last ? last.end : d.start, end: d.end }); render(); }
+    else if (ds.rmB) { const [a, b] = ds.rmB.split('.').map(Number); e.days[a].blocks.splice(b, 1); render(); }
+    else if (ds.addM) { (e.days[+ds.addM].meals ||= []).push({ name: 'Pasto', start: '13:00', end: '14:00' }); render(); }
+    else if (ds.rmM) { const [a, b] = ds.rmM.split('.').map(Number); e.days[a].meals.splice(b, 1); render(); }
+    else if (ds.rmTipo) { x.preventDefault(); delete e.colori.tipi[ds.rmTipo]; render(); }
+    else if (t.id === 'ev-at') { const v = $('#ev-nt').value.trim(); if (v) { e.colori.tipi[v] = hashCol(v); render(); } }
+    else if (t.id === 'ev-exp') exportJSON();
+    else if (t.id === 'ev-new') newEvent();
+    else if (t.id === 'ev-acc') accessi();
+    else if (t.id === 'ev-del') {
+      const id = S.cur, nome = (ev().name || 'Evento').trim();
+      modal('Elimina evento', `<p style="margin:0">Stai per eliminare <b>${esc(nome)}</b> con tutte le sue persone, turni e trame. Non si pu\u00f2 annullare (resta solo il backup notturno).</p>
+        <label class="f">Per confermare scrivi il nome dell'evento<input type="text" id="del-n" autocomplete="off" placeholder="${esc(nome)}"></label>`, {
+        ok: 'Elimina per sempre', onOk: async () => {
+          if ($('#del-n').value.trim().toLowerCase() !== nome.toLowerCase()) { toast('Il nome non corrisponde'); return false; }
+          if (S.mode !== 'gas') { const P = Object.keys(S.people), T = Object.keys(S.trame); for (const p of P) await del('people', p, id); for (const y of T) await del('trame', y, id); }
+          await del('event', id); S.draft = null; listenEvent(Object.keys(S.events)[0] || null); toast('Evento eliminato'); return true;
+        }
+      });
+    }
+  };
+}
+const nuovoCodice = () => { const L = 'abcdefghjkmnpqrstuvwxyz23456789'; let c = ''; for (let i = 0; i < 8; i++) c += L[Math.floor(Math.random() * L.length)]; return c; };
+async function accessi() {
+  let A;
+  try { A = await gcall('elencoAccessi', PIN); } catch (e) { return toast('Non riesco a leggere i codici'); }
+  const rows = Object.entries(A || {}).map(([codice, x]) => ({ codice, nome: x.nome || '', eventi: (x.eventi || []).filter(y => y !== '*'), tutte: (x.eventi || []).includes('*') }));
+  const evs = Object.entries(S.events).sort((a, b) => String(a[1].name).localeCompare(b[1].name));
+  const row = (r, i) => `<div class="card" data-acc="${i}" style="display:grid;gap:10px;padding:14px">
+    <div class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label class="f" style="flex:2 1 180px">Per chi<input type="text" data-an value="${esc(r.nome)}" placeholder="Es. Regia di febbraio"></label><label class="f" style="flex:1 1 140px">Codice<input type="text" data-ac value="${esc(r.codice)}" autocomplete="off" spellcheck="false"></label><button class="btn sm dan" data-arm="${i}" style="flex:0 0 auto">Togli</button></div>
+    <label class="cp small"><input type="checkbox" data-at${r.tutte ? ' checked' : ''}><span><b>Tutte le timeline</b>, anche quelle che creerai in futuro</span></label>
+    <div class="chips"${r.tutte ? ' style="opacity:.4;pointer-events:none"' : ''}>${evs.map(([id, x]) => `<label class="cp small" style="border:1px solid var(--line);border-radius:999px;padding:4px 10px"><input type="checkbox" data-ae="${esc(id)}"${r.eventi.includes(id) ? ' checked' : ''}> ${esc(x.name || 'Evento')}</label>`).join('') || '<span class="muted small">Nessun evento</span>'}</div></div>`;
+  const read = () => $$('#dlg [data-acc]').map(d => ({ nome: d.querySelector('[data-an]').value, codice: d.querySelector('[data-ac]').value, eventi: [...d.querySelectorAll('[data-ae]:checked')].map(c => c.dataset.ae), tutte: d.querySelector('[data-at]').checked }));
+  const draw = () => { $('#acc-list').innerHTML = rows.map(row).join('') || '<p class="muted small" style="margin:0">Nessun codice ancora: per ora entra solo chi ha il codice principale.</p>'; };
+  modal('Accessi e codici', `<p class="muted small" style="margin:0">Il codice principale vede tutto. Qui crei un codice per ogni persona o gruppo e scegli quali timeline pu\u00f2 aprire. Chi entra con questi codici pu\u00f2 modificare solo le timeline spuntate e non pu\u00f2 creare, importare o eliminare eventi. Maiuscole e spazi non contano: \u00abFiera 2026\u00bb e \u00abfiera2026\u00bb sono lo stesso codice.</p>
+    <div id="acc-list" style="display:grid;gap:10px"></div><button class="btn ghost" id="acc-add" style="justify-self:start">+ Nuovo codice</button>`, {
+    ok: 'Salva', onOk: async () => {
+      const L = read().filter(r => r.codice.trim());
+      if (L.some(r => r.codice.trim().length < 4)) { toast('Ogni codice deve avere almeno 4 caratteri'); return false; }
+      try { await gcall('salvaAccessi', PIN, L); toast('Codici salvati'); return true; }
+      catch (e) { toast(String(e && e.message || e).replace(/^Error: /, '')); return false; }
+    }
+  });
+  $('#dlg').parentElement.classList.add('wide'); draw();
+  const base = $('#dlg').onclick;
+  $('#dlg').onclick = x => {
+    if (x.target.id === 'acc-add') { rows.splice(0, rows.length, ...read()); rows.push({ nome: '', codice: nuovoCodice(), eventi: S.cur ? [S.cur] : [] }); draw(); }
+    const rm = x.target.closest('[data-arm]'); if (rm) { rows.splice(0, rows.length, ...read()); rows.splice(+rm.dataset.arm, 1); draw(); }
+    return base(x);
+  };
+  $('#dlg').onchange = x => { if (x.target.matches('[data-at]')) { const c = x.target.closest('[data-acc]').querySelector('.chips'); c.style.opacity = x.target.checked ? .4 : ''; c.style.pointerEvents = x.target.checked ? 'none' : ''; } };
+}
+function autoPlan() {
+  const e = ev(), B = TL.allBlocks(e);
+  const load = Object.fromEntries(B.map(b => [b.id, Object.values(S.people).filter(p => TL.serv(p.turni?.[b.id])).length]));
+  const target = Object.fromEntries(B.map(b => [b.id, Math.max(1, Math.round(Object.values(S.people).filter(p => { const pr = p.presenze?.[b.day.id]; return !pr || pr.stato !== 'assente'; }).length * (e.pngPercent || 0) / 100))]));
+  const busy = (id, b) => Object.values(S.trame).some(t => t.day === b.day.id && TL.scheduled(t, e) && tm(t.start) < tm(b.end) && tm(b.start) < tm(t.end) && (TL.partecipanti(t, S.people).includes(id) || (t.png || []).includes(id)));
+  const need = Object.entries(S.people).filter(([, p]) => p.ruolo !== 'Fullstaff').map(([id, p]) => {
+    const has = B.filter(b => TL.serv(p.turni?.[b.id]));
+    const free = B.filter(b => !p.turni?.[b.id] && TL.presentAt(p, b.day, tm(b.start), tm(b.end)) && !busy(id, b) && !has.some(h => h.day.id === b.day.id));
+    return { id, p, n: TL.wantFor(e, p) - has.length, free };
+  }).filter(x => x.n > 0).sort((a, b) => a.free.length - b.free.length);
+  const plan = [], short = [];
+  for (const x of need) {
+    let got = 0;
+    for (let k = 0; k < x.n; k++) {
+      const used = new Set(plan.filter(y => y.id === x.id).map(y => y.b.day.id));
+      const opts = x.free.filter(b => !used.has(b.day.id)).sort((a, b) => load[a.id] / target[a.id] - load[b.id] / target[b.id]);
+      if (!opts.length) break;
+      const b = opts[0]; load[b.id]++; plan.push({ id: x.id, b }); x.free = x.free.filter(y => y !== b); got++;
+    }
+    if (got < x.n) short.push(x.p);
+  }
+  return { plan, short, load, target, B };
+}
+function autoTurni() {
+  if (S.ro) return toast('Sola lettura');
+  const { plan, short, load, target, B } = autoPlan();
+  if (!plan.length) return toast(short.length ? 'Non ci sono turni liberi compatibili per chi ne ha bisogno' : 'Tutti hanno gi\u00e0 i loro turni');
+  modal('Proponi i turni mancanti', `<p style="margin:0">Assegno turni PNG a chi ne ha meno di quelli previsti dalla regola dell'evento (in base ai giorni di presenza), scegliendo i turni in cui <b>non gioca trame</b>, in cui <b>\u00e8 presente</b> e che hanno <b>meno persone in servizio</b>. Non tocco i turni gi\u00e0 assegnati e non metto due turni nello stesso giorno.</p>
+  <div class="sec"><h4>${plan.length} turni PNG da aggiungere</h4><div class="chips">${B.map(b => `<span class="chip"><b>${esc(b.day.label.replace('Giorno ', 'G'))} ${esc(b.name)}</b> +${plan.filter(x => x.b === b).length} \u2192 ${load[b.id]} su ${target[b.id]}</span>`).join('')}</div></div>
+  ${short.length ? `<div class="hint">Per ${short.length} persone non ci sono abbastanza turni liberi: ${esc(short.map(pname).join(', '))}. Controllale a mano.</div>` : ''}
+  <p class="muted small" style="margin:0">Dopo puoi cambiare ogni casella a mano nella tabella.</p>`, {
+    ok: 'Assegna', onOk: async () => {
+      const by = {}; for (const x of plan) (by[x.id] ||= []).push(x.b.id);
+      for (const [id, bs] of Object.entries(by)) { const p = clone(S.people[id]); p.turni ||= {}; for (const b of bs) p.turni[b] = 'PNG'; await save('people', id, p); }
+      toast(`Assegnati ${plan.length} turni PNG`); return true;
+    }
+  });
+}
+function gsearch(qs) {
+  const q = norm(qs), out = [];
+  if (!q || !ev()) return out;
+  for (const [id, t] of Object.entries(S.trame)) {
+    if (norm(`${t.nome} ${t.narratore}`).includes(q)) out.push({ k: TL.isExtra(t) ? 'Extra' : GR.test(t.tipo || '') ? 'Gruppo/Regno' : 'Trama', l: t.nome, s: [t.narratore, dayLabel(t)].filter(Boolean).join(' \u00b7 '), c: colTipo(t), go: () => (TL.isExtra(t) ? editExtra : editTrama)(id) });
+  }
+  for (const [id, p] of Object.entries(S.people)) if (norm(pfull(p)).includes(q)) {
+    const tt = Object.values(S.trame).filter(t => TL.partecipanti(t, S.people).includes(id) || (t.png || []).includes(id)).map(t => t.nome);
+    out.push({ k: 'Persona', l: pfull(p), s: tt.slice(0, 3).join(', ') + (tt.length > 3 ? '\u2026' : ''), c: colPers(p), go: () => editPersona(id) });
+  }
+  for (const n of ev().avvisi || []) if (norm(n.testo).includes(q)) out.push({ k: 'Nota', l: n.testo, s: '', go: () => { location.hash = 'timeline'; setTimeout(() => $('.notes')?.scrollIntoView({ behavior: 'smooth' }), 100); } });
+  const ni = S.issues.filter(i => !i.ignored && norm(i.msg).includes(q)).length;
+  if (ni) out.push({ k: 'Controlli', l: `${ni} avvisi su \u00ab${qs}\u00bb`, s: '', go: () => { S.filt.kq = qs; location.hash = 'controlli'; render(); } });
+  return out.slice(0, 14);
+}
+{
+  const gi = $('#gq'), gr = $('#gres'); let res = [], sel = 0;
+  const draw = () => { gr.innerHTML = res.length ? res.map((r, i) => `<button type="button" data-i="${i}" aria-selected="${i === sel}">${r.c ? `<i class="dotc" style="background:${esc(r.c)}"></i>` : ''}<span class="gl"><b>${esc(r.l)}</b>${r.s ? `<small>${esc(r.s)}</small>` : ''}</span><span class="gk">${esc(r.k)}</span></button>`).join('') : `<div class="gnone">Nessun risultato</div>`; gr.classList.toggle('on', !!gi.value.trim()); };
+  const go = i => { const r = res[i]; if (!r) return; gr.classList.remove('on'); gi.value = ''; gi.blur(); r.go(); };
+  gi.addEventListener('input', () => { res = gsearch(gi.value); sel = 0; draw(); });
+  gi.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(sel); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, Math.min(res.length - 1, sel + (e.key === 'ArrowDown' ? 1 : -1))); draw(); } else if (e.key === 'Escape') { gi.value = ''; gr.classList.remove('on'); } });
+  gi.addEventListener('blur', () => setTimeout(() => gr.classList.remove('on'), 200));
+  gr.addEventListener('mousedown', e => e.preventDefault());
+  gr.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+}
+async function readTable(file) {
+  const ext = file.name.toLowerCase().split('.').pop();
+  if (ext === 'pdf') return pdfTable(file);
+  if (ext === 'csv' || ext === 'txt') return gridToTable(parseCSV(await file.text()));
+  if (ext === 'xlsx' || ext === 'xls') {
+    if (!window.XLSX) await loadJS('https:\/\/cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    for (const n of wb.SheetNames) { const t = gridToTable(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' })); if (t) return t; }
+    return null;
+  }
+  throw new Error('formato');
+}
+function parseCSV(txt) {
+  const sep = (txt.split('\n')[0].match(/;/g) || []).length > (txt.split('\n')[0].match(/,/g) || []).length ? ';' : ',';
+  const out = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < txt.length; i++) {
+    const c = txt[i];
+    if (q) { if (c === '"' && txt[i + 1] === '"') { cur += '"'; i++; } else if (c === '"') q = false; else cur += c; }
+    else if (c === '"') q = true; else if (c === sep) { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); out.push(row); row = []; cur = ''; } else cur += c;
+  }
+  if (cur || row.length) { row.push(cur); out.push(row); }
+  return out;
+}
+function gridToTable(grid) {
+  const h = grid.findIndex(r => r.some(c => /^(socio|pg|personaggio|giocatore)$/i.test(String(c).trim())));
+  if (h < 0) return null;
+  const head = grid[h].map((c, j) => { const nx = grid[h + 1] && String(grid[h + 1][j] || '').trim(); return String(c).trim() + (nx && /^(matt|pom|mattina|pomeriggio|sera)\.?$/i.test(nx) ? ' ' + nx : ''); });
+  return { head, rows: grid.slice(h + 1).filter(r => r.some(c => String(c).trim())) };
+}
+async function pdfTable(file) {
+  const V = '3.11.174', base = `https:\/\/cdnjs.cloudflare.com/ajax/libs/pdf.js/${V}/`;
+  if (!window.pdfjsLib) { await loadJS(base + 'pdf.min.js'); await loadJS(base + 'pdf.worker.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js'; }
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  let head = null; const rows = [];
+  for (let n = 1; n <= pdf.numPages; n++) {
+    const page = await pdf.getPage(n);
+    const items = (await page.getTextContent()).items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str.trim(), x: i.transform[4] + i.width / 2, y: i.transform[5] }));
+    const hs = items.find(i => /^socio$/i.test(i.s)); if (!hs) continue;
+    const hz = items.filter(i => Math.abs(i.y - hs.y) <= 7).sort((a, b) => a.x - b.x);
+    const cols = [];
+    for (const i of hz) { const c = cols.find(c => Math.abs(c.x - i.x) < 8); if (c) c.items.push(i); else cols.push({ x: i.x, items: [i] }); }
+    cols.sort((a, b) => a.x - b.x);
+    const labels = cols.map(c => c.items.sort((a, b) => b.y - a.y).map(i => i.s).join(' '));
+    if (!head) head = labels;
+    const bd = cols.map((c, j) => j === 0 ? -1e9 : Math.min((cols[j - 1].x + c.x) / 2, j >= 2 ? cols[j - 1].x + (cols[j - 1].x - cols[j - 2].x) / 2 + 1 : 1e9));
+    const colOf = x => { let k = 0; for (let j = 1; j < cols.length; j++) if (x > bd[j]) k = j; return k; };
+    const body = items.filter(i => i.y < hs.y - 7).map(i => ({ ...i, c: colOf(i.x) }));
+    const logCols = new Set(body.filter(i => /^(pers|coll|asse|sost)/i.test(i.s)).map(i => i.c));
+    const anchors = [...new Set(body.filter(i => logCols.has(i.c) && /^(pers|coll|asse|sost)/i.test(i.s)).map(i => Math.round(i.y)))].sort((a, b) => b - a)
+      .filter((y, k, a) => k === 0 || a[k - 1] - y > 3);
+    anchors.forEach((y, k) => {
+      const lo = k + 1 < anchors.length ? anchors[k + 1] + 3 : -1e9;
+      const its = body.filter(i => i.y <= y + 3 && i.y > lo).sort((a, b) => b.y - a.y || a.x - b.x);
+      rows.push(cols.map((_, j) => its.filter(i => i.c === j).map(i => i.s).join(' ')));
+    });
+  }
+  return head ? { head, rows } : null;
+}
+function importIscritti(file) {
+  if (S.ro) return toast('Sola lettura');
+  if (!file) return;
+  toast('Leggo il file\u2026');
+  readTable(file).then(table => {
+    if (!table || !table.rows.length) return toast('Non trovo la tabella degli iscritti nel file');
+    const det = TL.importDetect(table), rows = TL.importRows(table, det);
+    if (!rows.length || (!det.logs.length && !det.colls.length)) return toast('Non riconosco le colonne di presenze e turni');
+    importPreview(rows, det);
+  }).catch(e => toast(e && e.message === 'formato' ? 'Formato non supportato: usa PDF, Excel o CSV' : 'Non riesco a leggere il file'));
+}
+function importPreview(rows, det) {
+  const e = ev(), B = TL.allBlocks(e), M = TL.importMatch(rows, S.people), roles = TL.importRoles(rows);
+  const dayMap = det.logs.map((_, i) => e.days[i]?.id || ''), blkMap = det.colls.map((_, i) => B[i]?.id || '');
+  const used = new Set(M.flatMap(m => [m.id, ...m.merge.map(x => x.id)]));
+  const missing = Object.entries(S.people).filter(([id]) => !used.has(id)).sort((a, b) => pname(a[1]).localeCompare(pname(b[1])));
+  const allOpts = Object.entries(S.people).sort((a, b) => pname(a[1]).localeCompare(pname(b[1])));
+  const nNew = M.filter(m => !m.id).length, nUnsure = M.filter(m => m.id && m.score < 85).length;
+  modal('Importa iscritti', `
+  <p style="margin:0">Ho letto <b>${rows.length}</b> iscritti: <b>${rows.length - nNew}</b> abbinati a persone gi\u00e0 presenti${nUnsure ? `, di cui <b style="color:var(--amb)">${nUnsure} da controllare</b>` : ''}, e <b>${nNew}</b> nuovi. Controlla gli abbinamenti evidenziati prima di importare.</p>
+  <details class="sec"><summary class="small" style="cursor:pointer;font-weight:600">Colonne del file (${det.logs.length} giorni, ${det.colls.length} turni)</summary>
+    <div class="row" style="margin-top:8px">${det.logs.map((j, i) => `<label class="f">Presenza \u00ab${esc(det.H[j])}\u00bb<select data-dm="${i}"><option value="">Ignora</option>${e.days.map(d => `<option value="${esc(d.id)}"${d.id === dayMap[i] ? ' selected' : ''}>${esc(d.label)}</option>`).join('')}</select></label>`).join('')}</div>
+    <div class="row">${det.colls.map((j, i) => `<label class="f">Turno \u00ab${esc(det.H[j])}\u00bb<select data-bm="${i}"><option value="">Ignora</option>${B.map(b => `<option value="${esc(b.id)}"${b.id === blkMap[i] ? ' selected' : ''}>${esc(b.day.label)} \u00b7 ${esc(b.name)}</option>`).join('')}</select></label>`).join('')}</div></details>
+  <label class="cp small"><input type="checkbox" id="im-rep" checked> I turni del file sostituiscono quelli gi\u00e0 segnati (${esc([...roles].join(', '))}). Trucco e foto restano se il file non li riporta.</label>
+  <div class="imtab"><table><thead><tr><th>Socio</th><th>PG nel file</th><th>Nell'app</th><th>Dal file</th></tr></thead><tbody>
+  ${M.map((m, i) => {
+    const r = m.row, warn = !m.id || m.score < 85;
+    const turni = r.colls.map((x, k) => x ? `${esc(det.H[det.colls[k]].replace(/\s+/g, ' '))}: ${esc(x)}` : '').filter(Boolean);
+    const logs = r.logs.map((x, k) => /^(asse|sost)/i.test(x) ? `${esc(det.H[det.logs[k]])}: ${esc(x)}` : '').filter(Boolean);
+    return `<tr class="${warn ? 'warn' : ''}"><td>${esc(r.socio)}</td><td>${esc(r.pg || '\u2014')}</td>
+    <td><select data-im="${i}"><option value="__new"${!m.id ? ' selected' : ''}>+ Nuova persona</option><option value="">Non importare</option>
+      ${m.cands.length ? `<optgroup label="Proposti">${m.cands.map(id => `<option value="${esc(id)}"${id === m.id ? ' selected' : ''}>${esc(pfull(S.people[id]))}</option>`).join('')}</optgroup>` : ''}
+      <optgroup label="Tutti">${allOpts.map(([id, p]) => `<option value="${esc(id)}"${id === m.id && !m.cands.includes(id) ? ' selected' : ''}>${esc(pfull(p))}</option>`).join('')}</optgroup></select>
+      ${m.merge.map(x => `<label class="cp small mg"><input type="checkbox" data-mg="${i}" value="${esc(x.id)}"${x.strong ? ' checked' : ''}> unisci anche ${esc(pfull(S.people[x.id]))}${x.strong ? '' : ' (stesso nome: controlla)'}</label>`).join('')}</td>
+    <td class="small">${[...turni, ...logs].join('<br>') || '<span class="muted">\u2014</span>'}</td></tr>`;
+  }).join('')}</tbody></table></div>
+  ${missing.length ? `<div class="hint" style="display:block"><b>Nell'app ma non nel file:</b> ${missing.map(([, p]) => esc(pfull(p))).join(', ')}. Restano come sono: controlla se sono errori di scrittura o persone non iscritte.</div>` : ''}`, {
+    ok: 'Importa', onOk: async () => {
+      const dm = $$('#dlg [data-dm]').map(s => s.value), bm = $$('#dlg [data-bm]').map(s => s.value), rep = $('#im-rep').checked;
+      const pick = $$('#dlg [data-im]').map(s => s.value);
+      const taken = pick.filter(v => v && v !== '__new'); if (new Set(taken).size !== taken.length) { toast('La stessa persona \u00e8 abbinata a due righe: correggi gli abbinamenti'); return false; }
+      $('#dlg [data-ok]').disabled = true; $('#dlg [data-ok]').textContent = 'Importo\u2026';
+      let n = 0;
+      for (let i = 0; i < M.length; i++) {
+        const v = pick[i]; if (!v) continue;
+        const id = v === '__new' ? uid('p') : v;
+        if (v !== '__new') for (const c of $$(`#dlg [data-mg="${i}"]:checked`)) if (S.people[c.value] && c.value !== id) await mergePeople(id, c.value);
+        const row = { ...M[i].row };
+        const o = TL.importApply(v === '__new' ? null : S.people[id], row, dm, bm, rep, roles);
+        await save('people', id, o); n++;
+      }
+      toast(`Importati ${n} iscritti`); return true;
+    }
+  });
+  $('#dlg').parentElement.classList.add('wide');
+  const mark = () => $$('#dlg [data-im]').forEach(s => s.closest('tr').classList.toggle('warn', s.value === '__new' || s.value === '' || false));
+  $('#dlg').addEventListener('change', x => { if (x.target.matches('[data-im]')) x.target.closest('tr').classList.remove('warn'); });
+}
+async function exportJSON() {
+  if (!downloads) return toast('Il download non \u00e8 disponibile in questa vista');
+  const data = JSON.stringify({ formato: 'cdr-timeline', event: ev(), people: S.people, trame: S.trame }, null, 1);
+  try { await downloads.save({ filename: `${(ev().name || 'evento').replace(/[^\w\- ]+/g, '')}.json`, data }); } catch (e) { if (e?.code !== 'declined') toast('Download non riuscito'); }
+}
+async function ripristino(d) {
+  if (S.mode !== 'gas' || noAdmin()) return toast('Serve il codice principale');
+  await gasFlush(); const all = await gcall('caricaTutto', PIN), id = d.evento;
+  if (!all.events[id]) return toast('L\'evento di questo ripristino non esiste pi\u00f9');
+  const P = { ...(all.people[id] || {}) }; let n = 0;
+  for (const [pid, p] of Object.entries(d.people || {})) if (!P[pid]) { P[pid] = p; n++; }
+  if (!n) return toast('Niente da ripristinare: le persone ci sono gi\u00e0');
+  toast('Ripristino\u2026'); await gcall('importaEvento', PIN, id, all.events[id], P, all.trame[id] || {});
+  gasData(await gcall('caricaTutto', PIN)); listenEvent(id); toast(`Ripristinate ${n} persone in \u00ab${all.events[id].name}\u00bb`);
+}
+async function importFile(file) {
+  if (!file) return;
+  try {
+    const d = JSON.parse(await file.text());
+    if (d.formato === 'cdr-ripristino') return await ripristino(d);
+    if (!d.event || !d.people || !d.trame) throw 0;
+    const id = uid('e'), map = {};
+    if (S.mode === 'gas') {
+      const P = {}, T = {};
+      for (const [pid, p] of Object.entries(d.people)) { map[pid] = uid('p'); P[map[pid]] = p; }
+      for (const t of Object.values(d.trame)) T[uid('t')] = { ...t, partecipanti: (t.partecipanti || []).map(x => map[x]).filter(Boolean), png: (t.png || []).map(x => map[x]).filter(Boolean) };
+      toast('Importo\u2026'); await gasFlush(); await gcall('importaEvento', PIN, id, { ...d.event, name: (d.event.name || 'Evento') + (Object.keys(S.events).length ? ' (importato)' : '') }, P, T);
+      gasData(await gcall('caricaTutto', PIN)); listenEvent(id); toast('Evento importato'); location.hash = 'timeline'; return;
+    }
+    await save('event', id, { ...d.event, name: (d.event.name || 'Evento') + ' (importato)' }); listenEvent(id);
+    for (const [pid, p] of Object.entries(d.people)) { map[pid] = uid('p'); await save('people', map[pid], p); }
+    for (const t of Object.values(d.trame)) await save('trame', uid('t'), { ...t, partecipanti: (t.partecipanti || []).map(x => map[x]).filter(Boolean), png: (t.png || []).map(x => map[x]).filter(Boolean) });
+    toast('Evento importato'); location.hash = 'timeline';
+  } catch (e) { toast('File non riconosciuto'); }
+}
+function vStampa() {
+  const e = ev();
+  $('#view').innerHTML = `<div class="head"><div><h2>Stampa PDF</h2><p>Ogni pulsante crea un PDF pronto da stampare o da mandare nel gruppo.</p></div></div>
+  ${downloads ? '' : '<div class="banner">Il download dei file non \u00e8 disponibile in questa vista: apri la timeline da claude.ai nel browser.</div>'}
+  <div class="prints">
+  <div class="card"><h3>Timeline</h3><p class="muted small" style="margin:0">Tutti i giorni affiancati su un foglio A3, oppure un giorno per pagina in A4.</p><div class="chips"><button class="btn sm pri" data-pdf="tlall">Giorni affiancati (A3)</button><button class="btn sm ghost" data-pdf="tl">Un giorno per pagina</button></div></div>
+  <div class="card"><h3>Schede personali</h3><p class="muted small" style="margin:0">Per ogni giocatore: turni di servizio e trame con orari.</p><button class="btn sm pri" data-pdf="pp">Crea PDF</button></div>
+  <div class="card"><h3>Turni di servizio</h3><p class="muted small" style="margin:0">Chi fa PNG, cucina, magazzino, trucco e foto in ogni turno.</p><button class="btn sm pri" data-pdf="tu">Crea PDF</button></div>
+  <div class="card"><h3>Gruppi e Regni</h3><p class="muted small" style="margin:0">Le colonne dei partecipanti, come nel foglio, pi\u00f9 l'elenco di tutte le trame.</p><button class="btn sm pri" data-pdf="tr">Crea PDF</button></div>
+  </div>`;
+  $('#view').onclick = async x => { const b = x.target.closest('[data-pdf]'); if (b) { b.disabled = true; try { await makePDF(b.dataset.pdf); } finally { b.disabled = false; } } };
+}
+function loadJS(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+async function libs() {
+  if (!window.jspdf) await loadJS('https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  if (!window.jspdf.jsPDF.API.autoTable) await loadJS('https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js');
+  return window.jspdf.jsPDF;
+}
+const A = s => String(s ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u201c\u201d\u00ab\u00bb]/g, '"').replace(/[\u2018\u2019]/g, "'").replace(/\u2026/g, '...').replace(/[^\x00-\xff]/g, '');
+const rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const tint = (h, k = .78) => rgb(h).map(v => Math.round(v + (255 - v) * k));
+function pdfGrid(days) {
+  const e = ev(), step = e.slot || 30;
+  const T0 = Math.min(...days.map(d => tm(d.start))), T1 = Math.max(...days.map(d => tm(d.end))), rows = Math.ceil((T1 - T0) / step);
+  const info = days.map(d => { const ts = Object.values(S.trame).filter(t => t.day === d.id && TL.scheduled(t, e) && tm(t.start) < tm(t.end)); const L = TL.lanes(ts); return { d, ts, L, st: new Map(TL.slotStats(e, d, S.people, S.trame).map(s => [s.t, s])), cover: Array.from({ length: L.n }, () => new Set()) }; });
+  const head = [[{ content: '', rowSpan: 2 }, ...info.map(({ d, L }, i) => ({ content: A(`${d.label}  ${d.start}-${d.end}`), colSpan: L.n + 2, styles: { fillColor: tint(colDay(d, e.days.indexOf(d)), .55), halign: 'left' } }))],
+  info.flatMap(({ L }) => [...Array.from({ length: L.n }, () => ''), 'Ric', 'Disp'])];
+  const body = [];
+  for (let i = 0; i < rows; i++) {
+    const x = T0 + i * step, row = [{ content: hm(x), styles: { textColor: 110 } }];
+    for (const { d, ts, L, st, cover } of info) {
+      const off = x < tm(d.start) || x >= tm(d.end), meal = (d.meals || []).find(m => tm(m.start) <= x && x < tm(m.end));
+      const fill = off ? [238, 240, 239] : meal ? [251, 240, 222] : [255, 255, 255];
+      for (let l = 0; l < L.n; l++) {
+        if (cover[l].has(i)) continue;
+        const t = ts.find(y => L.lane.get(y) === l && Math.floor((tm(y.start) - T0) / step) === i);
+        if (t) {
+          const span = Math.max(1, Math.min(Math.ceil((tm(t.end) - tm(t.start)) / step), rows - i));
+          for (let k = 1; k < span; k++) cover[l].add(i + k);
+          const np = TL.partecipanti(t, S.people).length, png = Math.max(+t.pngRichiesti || 0, (t.png || []).length);
+          row.push({ content: `${A(t.nome)}\n${t.start}-${t.end}${t.narratore ? ' ' + A(t.narratore) : ''}${np || png ? '\n' + [np ? np + ' PG' : '', png ? png + ' PNG' : ''].filter(Boolean).join(' - ') : ''}${t.note ? '\n' + A(t.note) : ''}`, rowSpan: span, styles: { fillColor: tint(colTipo(t)), valign: 'top', fontStyle: 'bold' } });
+        } else row.push({ content: l === 0 && meal && tm(meal.start) === x ? A(meal.name).toUpperCase() : '', styles: { fillColor: fill, textColor: [170, 115, 30], fontSize: 6 } });
+      }
+      const s = st.get(x), bad = s && s.rich > s.disp;
+      row.push({ content: s && !off ? String(s.rich || '') : '', styles: { halign: 'center', fillColor: fill } }, { content: s && !off ? String(s.disp) : '', styles: { halign: 'center', fillColor: bad ? [248, 222, 216] : fill, textColor: bad ? [196, 79, 56] : 40, fontStyle: bad ? 'bold' : 'normal' } });
+    }
+    body.push(row);
+  }
+  const narrow = []; let c = 1; for (const { L } of info) { c += L.n; narrow.push(c, c + 1); c += 2; }
+  return { head, body, narrow };
+}
+async function makePDF(kind) {
+  if (!downloads) return toast('Il download non \u00e8 disponibile in questa vista');
+  let jsPDF; try { jsPDF = await libs(); } catch (er) { return toast('Non riesco a caricare il generatore PDF'); }
+  const e = ev(), land = kind !== 'pp';
+  const doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: kind === 'tlall' ? 'a3' : 'a4' });
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), PET = rgb('#0d6a72');
+  const title = sub => { doc.setFillColor(...PET); doc.rect(0, 0, W, 18, 'F'); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(15); doc.text(A(e.name), 12, 11.5); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(A(sub), W - 12, 11.5, { align: 'right' }); doc.setTextColor(20); };
+  const base = { theme: 'grid', styles: { fontSize: 8, cellPadding: 1.5, lineColor: [222, 229, 227], lineWidth: .2, textColor: 25, valign: 'middle', overflow: 'linebreak' }, headStyles: { fillColor: [232, 241, 240], textColor: 20, fontStyle: 'bold', halign: 'center' }, margin: { left: 8, right: 8, top: 24, bottom: 12 } };
+  const pn = id => A(pname(S.people[id]));
+  const days = e.days.filter(d => tm(d.start) != null && tm(d.end) != null && tm(d.start) < tm(d.end));
+  let name = '';
+  if (kind === 'tlall' || kind === 'tl') {
+    const groups = kind === 'tlall' ? [days] : days.map(d => [d]);
+    groups.forEach((g, gi) => {
+      if (gi) doc.addPage(); title(kind === 'tlall' ? 'Timeline' : `Timeline - ${g[0].label}`);
+      const { head, body, narrow } = pdfGrid(g);
+      const cs = { 0: { cellWidth: 11 } }; narrow.forEach(i => cs[i] = { cellWidth: 8, fontSize: 7 });
+      doc.autoTable({ ...base, head, body, columnStyles: cs, styles: { ...base.styles, fontSize: kind === 'tlall' ? 6.5 : 7.5, minCellHeight: 5 }, headStyles: { ...base.headStyles, fontSize: 7 } });
+    });
+    name = kind === 'tlall' ? 'Timeline' : 'Timeline per giorno';
+  } else if (kind === 'pp') {
+    title('Schede personali');
+    const B = TL.allBlocks(e);
+    const ppl = Object.entries(S.people).sort((a, b) => pname(a[1]).localeCompare(pname(b[1])));
+    for (const [id, p] of ppl) {
+      const tt = Object.values(S.trame).filter(t => TL.partecipanti(t, S.people).includes(id) || (t.png || []).includes(id));
+      const rows = B.map(b => [A(b.day.label + ' - ' + b.name), A(b.start + '-' + b.end), A(p.ruolo === 'Fullstaff' ? 'Fullstaff' : p.turni?.[b.id] || 'PG'), A(tt.filter(t => t.day === b.day.id && TL.scheduled(t, e) && tm(t.start) < tm(b.end) && tm(b.start) < tm(t.end)).sort((a, c) => tm(a.start) - tm(c.start)).map(t => `${t.start}-${t.end} ${t.nome}${(t.png || []).includes(id) ? ' (PNG)' : ''}${t.narratore ? ' - ' + t.narratore : ''}`).join('\n'))]);
+      const todo = tt.filter(t => !TL.scheduled(t, e));
+      if (todo.length) rows.push(['Da collocare', '', '', A(todo.map(t => t.nome).join('\n'))]);
+      const pres = Object.entries(p.presenze || {}).map(([d, x]) => { const dd = e.days.find(y => y.id === d); return dd ? `${dd.label}: ${x.stato === 'assente' ? 'assente' : (x.da || '...') + '-' + (x.a || '...')}` : ''; }).filter(Boolean).join(', ');
+      if (base.startY && base.startY > H - 50) { doc.addPage(); title('Schede personali'); delete base.startY; }
+      doc.autoTable({ ...base, head: [[{ content: A(pfull(p)) + (p.gruppi?.length ? '   ' + A(p.gruppi.join(', ')) : '') + (pres ? '   ' + A(pres) : '') + (p.inabile ? '   DA ATTENZIONARE' : ''), colSpan: 4, styles: { fillColor: tint(colPers(p) || '#0d6a72', .7), fontSize: 9.5, halign: 'left' } }]], body: rows, columnStyles: { 0: { cellWidth: 36 }, 1: { cellWidth: 22 }, 2: { cellWidth: 22, fontStyle: 'bold' } }, rowPageBreak: 'avoid' });
+      base.startY = doc.lastAutoTable.finalY + 5;
+    }
+    name = 'Schede personali';
+  } else if (kind === 'tu') {
+    title('Turni di servizio');
+    const B = TL.allBlocks(e);
+    const COLS = [...RUOLI, 'Assente'];
+    const body = B.map(b => [A(b.day.label), A(fasciaName(b.day, b) + '\n' + b.start + '-' + b.end), ...COLS.map(r => A(Object.entries(S.people).filter(([, p]) => r === 'Assente' ? (p.turni?.[b.id] === r || p.presenze?.[b.day.id]?.stato === 'assente') : p.turni?.[b.id] === r).map(([id]) => pn(id)).sort().join(', ')))]);
+    doc.autoTable({ ...base, head: [['Giorno', 'Fascia', ...COLS.map(c => c === 'Assente' ? 'Assenti' : c)]], body, columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 24 } }, didParseCell: c => { if (c.section === 'head' && c.column.index > 1) c.cell.styles.fillColor = tint(RUOLICOL[COLS[c.column.index - 2]], .75); } });
+    const ina = Object.values(S.people).filter(p => p.inabile);
+    if (ina.length) doc.autoTable({ ...base, startY: doc.lastAutoTable.finalY + 6, head: [['Da attenzionare', 'Perch\u00e9']], body: ina.map(p => [A(pfull(p)), A(p.notaInabile || '')]) });
+    name = 'Turni di servizio';
+  } else {
+    title('Trame di Gruppo e di Regno');
+    const gr = Object.values(S.trame).filter(t => GR.test(t.tipo || '')).sort((a, b) => (a.tipo > b.tipo ? 1 : a.tipo < b.tipo ? -1 : 0) || a.nome.localeCompare(b.nome));
+    if (gr.length) {
+      const lists = gr.map(t => TL.partecipanti(t, S.people).map(pn));
+      const max = Math.max(...lists.map(l => l.length), 1);
+      doc.autoTable({ ...base, head: [gr.map(t => ({ content: A(`${t.nome}\n${t.narratore || ''}\n${dayLabel(t)}`), styles: { fillColor: tint(colTipo(t), .6) } }))], body: Array.from({ length: max }, (_, i) => lists.map(l => l[i] ? `${i + 1}. ${l[i]}` : '')), styles: { ...base.styles, fontSize: 7.5 } });
+    }
+    doc.addPage(); title('Elenco trame');
+    const ix = t => { const i = e.days.findIndex(d => d.id === t.day); return i < 0 ? 99 : i; };
+    const tl = Object.values(S.trame).sort((a, b) => ix(a) - ix(b) || (tm(a.start) || 0) - (tm(b.start) || 0));
+    doc.autoTable({ ...base, head: [['Giorno', 'Orario', 'Trama', 'Tipo', 'Narratore', 'Partecipanti', 'PNG', 'Note']], body: tl.map(t => [A(e.days.find(d => d.id === t.day)?.label || 'Da collocare'), A(t.start ? t.start + '-' + t.end : ''), { content: A(t.nome), styles: { fillColor: tint(colTipo(t)), fontStyle: 'bold' } }, A(t.tipo), A(t.narratore), A(TL.partecipanti(t, S.people).map(pn).sort().join(', ')), A([t.pngRichiesti ? t.pngRichiesti + ' richiesti' : '', ...(t.png || []).map(pn)].filter(Boolean).join(', ')), A(t.note)]), columnStyles: { 0: { cellWidth: 18 }, 1: { cellWidth: 20 }, 2: { cellWidth: 34 }, 3: { cellWidth: 18 }, 4: { cellWidth: 24 }, 5: { cellWidth: 80 } }, styles: { ...base.styles, fontSize: 7.5 } });
+    name = 'Gruppi e Regni';
+  }
+  const pages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pages; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text(`${A(e.name)} - ${name} - pagina ${i} di ${pages}`, W / 2, H - 5, { align: 'center' }); }
+  try { await downloads.save({ filename: `${A(e.name).replace(/[^\w\- ]+/g, '')} - ${name}.pdf`, data: doc.output('blob') }); }
+  catch (er) { if (er?.code !== 'declined') toast(er?.code === 'host_unavailable' ? 'Questa app non salva file: apri la timeline nel browser' : 'Download non riuscito'); }
+}
+
+init();
+}
+
+
+if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => { });
+</script>
+</body>
+</html>
