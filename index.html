@@ -2082,6 +2082,8 @@ async function makePDF(kind) {
   catch (er) { if (er?.code !== 'declined') toast(er?.code === 'host_unavailable' ? 'Questa app non salva file: apri la timeline nel browser' : 'Download non riuscito'); }
 }
 
+// solo per le prove: con ?prova nell'indirizzo
+if (/[?&]prova\b/.test(location.search)) window.__prova = { S, makePDF, defaultEvent, setDownloads: d => { downloads = d; } };
 init();
 }
 
