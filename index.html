@@ -1939,14 +1939,16 @@ function vStampa() {
   const e = ev();
   $('#view').innerHTML = `<div class="head"><div><h2>Stampa PDF</h2><p>Ogni pulsante crea un PDF pronto da stampare o da mandare nel gruppo.</p></div></div>
   ${downloads ? '' : '<div class="banner">Il download dei file non \u00e8 disponibile in questa vista: apri la timeline da claude.ai nel browser.</div>'}
+  <div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><h3 style="margin:0">Formato del foglio</h3><div class="chips">${['a4', 'a3'].map(f => `<button class="btn sm ${formatoPDF() === f ? 'pri' : 'ghost'}" data-fmt="${f}">${f.toUpperCase()}</button>`).join('')}</div><span class="muted small">Vale per tutti i PDF qui sotto.</span></div>
   <div class="prints">
-  <div class="card"><h3>Timeline</h3><p class="muted small" style="margin:0">Tutti i giorni affiancati su un foglio A3, oppure un giorno per pagina in A4.</p><div class="chips"><button class="btn sm pri" data-pdf="tlall">Giorni affiancati (A3)</button><button class="btn sm ghost" data-pdf="tl">Un giorno per pagina</button></div></div>
+  <div class="card"><h3>Timeline</h3><p class="muted small" style="margin:0">Tutti i giorni affiancati sullo stesso foglio, oppure un giorno per pagina.</p><div class="chips"><button class="btn sm pri" data-pdf="tlall">Giorni affiancati</button><button class="btn sm ghost" data-pdf="tl">Un giorno per pagina</button></div></div>
   <div class="card"><h3>Schede personali</h3><p class="muted small" style="margin:0">Per ogni giocatore: turni di servizio e trame con orari.</p><button class="btn sm pri" data-pdf="pp">Crea PDF</button></div>
   <div class="card"><h3>Turni di servizio</h3><p class="muted small" style="margin:0">Chi fa PNG, cucina, magazzino, trucco e foto in ogni turno.</p><button class="btn sm pri" data-pdf="tu">Crea PDF</button></div>
   <div class="card"><h3>Gruppi e Regni</h3><p class="muted small" style="margin:0">Le colonne dei partecipanti, come nel foglio, pi\u00f9 l'elenco di tutte le trame.</p><button class="btn sm pri" data-pdf="tr">Crea PDF</button></div>
   </div>`;
-  $('#view').onclick = async x => { const b = x.target.closest('[data-pdf]'); if (b) { b.disabled = true; try { await makePDF(b.dataset.pdf); } finally { b.disabled = false; } } };
+  $('#view').onclick = async x => { const f = x.target.closest('[data-fmt]'); if (f) { try { localStorage.setItem('cdr-timeline-formato', f.dataset.fmt); } catch (er) { } return vStampa(); } const b = x.target.closest('[data-pdf]'); if (b) { b.disabled = true; try { await makePDF(b.dataset.pdf); } finally { b.disabled = false; } } };
 }
+function formatoPDF() { try { return localStorage.getItem('cdr-timeline-formato') === 'a3' ? 'a3' : 'a4'; } catch (e) { return 'a4'; } }
 function loadJS(src) { return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
 async function libs() {
   if (!window.jspdf) await loadJS('https:\/\/cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
@@ -1984,13 +1986,29 @@ function pdfGrid(days) {
     body.push(row);
   }
   const narrow = []; let c = 1; for (const { L } of info) { c += L.n; narrow.push(c, c + 1); c += 2; }
-  return { head, body, narrow };
+  // per ogni riga che apre una nuova fascia: da quale a quale colonna tirare la riga
+  // (salta le colonne dove una trama continua oltre il cambio di fascia, per non tagliarla)
+  const fasce = {}; let c0 = 1;
+  for (const { d, L, cover } of info) {
+    const c1 = c0 + L.n + 1;
+    for (const b of d.blocks || []) {
+      const x = tm(b.start); if (x <= tm(d.start) || x >= tm(d.end)) continue;
+      const i = Math.round((x - T0) / step); if (i <= 0 || i >= rows) continue;
+      let seg = null;
+      for (let col = c0; col <= c1; col++) {
+        const l = col - c0, libera = l >= L.n || !cover[l].has(i);
+        if (libera) { if (seg) seg[1] = col; else { seg = [col, col]; (fasce[i] = fasce[i] || []).push(seg); } } else seg = null;
+      }
+    }
+    c0 = c1 + 1;
+  }
+  return { head, body, narrow, fasce };
 }
 async function makePDF(kind) {
   if (!downloads) return toast('Il download non \u00e8 disponibile in questa vista');
   let jsPDF; try { jsPDF = await libs(); } catch (er) { return toast('Non riesco a caricare il generatore PDF'); }
   const e = ev(), land = kind !== 'pp';
-  const doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: kind === 'tlall' ? 'a3' : 'a4' });
+  const doc = new jsPDF({ orientation: land ? 'landscape' : 'portrait', unit: 'mm', format: formatoPDF() });
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), PET = rgb('#0d6a72');
   const title = sub => { doc.setFillColor(...PET); doc.rect(0, 0, W, 18, 'F'); doc.setTextColor(255); doc.setFont('times', 'bold'); doc.setFontSize(15); doc.text(A(e.name), 12, 11.5); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(A(sub), W - 12, 11.5, { align: 'right' }); doc.setTextColor(20); };
   const base = { theme: 'grid', styles: { fontSize: 8, cellPadding: 1.5, lineColor: [222, 229, 227], lineWidth: .2, textColor: 25, valign: 'middle', overflow: 'linebreak' }, headStyles: { fillColor: [232, 241, 240], textColor: 20, fontStyle: 'bold', halign: 'center' }, margin: { left: 8, right: 8, top: 24, bottom: 12 } };
@@ -2001,9 +2019,23 @@ async function makePDF(kind) {
     const groups = kind === 'tlall' ? [days] : days.map(d => [d]);
     groups.forEach((g, gi) => {
       if (gi) doc.addPage(); title(kind === 'tlall' ? 'Timeline' : `Timeline - ${g[0].label}`);
-      const { head, body, narrow } = pdfGrid(g);
+      const { head, body, narrow, fasce } = pdfGrid(g);
       const cs = { 0: { cellWidth: 11 } }; narrow.forEach(i => cs[i] = { cellWidth: 8, fontSize: 7 });
-      doc.autoTable({ ...base, head, body, columnStyles: cs, styles: { ...base.styles, fontSize: kind === 'tlall' ? 6.5 : 7.5, minCellHeight: 5 }, headStyles: { ...base.headStyles, fontSize: 7 } });
+      const a4 = formatoPDF() === 'a4', fs = kind === 'tlall' ? (a4 ? 5 : 6.5) : 7.5;
+      // le righe che separano le fasce si disegnano sopra la tabella, quando è finita
+      const segni = [];
+      doc.autoTable({ ...base, head, body, columnStyles: cs, styles: { ...base.styles, fontSize: fs, minCellHeight: a4 && kind === 'tlall' ? 4 : 5 }, headStyles: { ...base.headStyles, fontSize: a4 && kind === 'tlall' ? 5.5 : 7 },
+        didDrawCell: c => {
+          if (c.section !== 'body' || c.column.index !== 0) return;
+          const f = fasce[c.row.index]; if (!f) return;
+          const cols = c.table.columns; let x = c.cell.x;
+          const xs = cols.map(col => { const a = x; x += col.width; return [a, x]; });
+          segni.push({ pag: doc.internal.getCurrentPageInfo().pageNumber, y: c.cell.y, tratti: f.map(([a, z]) => [xs[a][0], xs[z][1]]) });
+        } });
+      const ora = doc.internal.getCurrentPageInfo().pageNumber;
+      doc.setDrawColor(...PET); doc.setLineWidth(.6);
+      for (const sg of segni) { doc.setPage(sg.pag); for (const [a, z] of sg.tratti) doc.line(a, sg.y, z, sg.y); }
+      doc.setPage(ora); doc.setLineWidth(.2);
     });
     name = kind === 'tlall' ? 'Timeline' : 'Timeline per giorno';
   } else if (kind === 'pp') {
